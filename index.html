@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>長安街送貨王</title>
+<meta name="description" content="3D 外送騎車小遊戲，在蘆洲長安街上騎機車取餐、送餐，閃避亂過馬路的阿婆、逆向來車和會噴水的水溝蓋，遇到 8+9 攔車要答對問答題才能過。用方向鍵或手機按鈕操作，可迴轉，有倒數計時、難度上升和成績畫面。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--orange:#ff6a1a;--yellow:#ffd23f;--asph:#17191e;--green:#2fd27a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--asph);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#view{position:fixed;inset:0}
+canvas{display:block}
+.panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(15,16,20,.72);z-index:20}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;background:#1f2228;border:3px solid var(--yellow);border-radius:18px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h1{margin:0 0 4px;font-size:clamp(30px,7vw,46px);line-height:1.05;font-weight:900;color:var(--yellow)}
+.card h1 span{color:var(--orange)}
+.card p{margin:8px 0;color:#d9dbe0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.rules div{background:#2a2e36;border-radius:12px;padding:9px 10px;font-size:13px;color:#e8e8e8}
+.rules b{display:block;font-size:15px;color:var(--orange)}
+.keys{font-size:13px;color:#b9bcc4}
+.go{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--orange);color:#fff;font-size:20px;font-weight:900}
+.go:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.bar{height:10px;background:#333843;border-radius:6px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--yellow)}
+#loadtxt{font-size:14px;color:#b9bcc4;margin-top:6px;overflow-wrap:anywhere}
+.music{display:grid;gap:6px;margin:10px 0 0;padding:10px;background:#2a2e36;border-radius:12px;font-size:14px}
+.music label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.music label span{color:#b9bcc4;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+.music input{display:none}
+.music b{background:#3a404c;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.pname{display:block;margin-top:12px;font-weight:700}
+.pname input{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:2px solid #3a404c;background:#2a2e36;color:#fff;font:inherit;font-size:18px}
+.pname input:focus{outline:none;border-color:var(--yellow)}
+.pname.bad input{border-color:#ff4d4d}
+.lb{margin-top:12px;background:#2a2e36;border-radius:12px;padding:10px 12px;font-size:14px}
+.lb:empty{display:none}
+.lb h3{margin:0 0 6px;font-size:16px;color:var(--yellow)}
+.lb ol{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:3px 6px;border-radius:6px}
+.lb li.me{background:rgba(255,106,26,.3)}
+.lb .rk{font-weight:900;color:#b9bcc4}.lb li:nth-child(1) .rk{color:#ffd23f}.lb li:nth-child(2) .rk{color:#d9dde4}.lb li:nth-child(3) .rk{color:#d08a4a}
+.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .pt{font-weight:900;color:var(--yellow)}.lb .dv{color:#b9bcc4;font-size:12px}
+.lb .note{color:#8d929c;font-size:12px;margin-top:6px}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.score div{background:#2a2e36;border-radius:12px;padding:10px 12px}
+.score b{display:block;font-size:28px;color:var(--yellow);line-height:1.1}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<div class="panel" id="loading"><div class="card">
+<h1>長安街<span>送貨王</span></h1>
+<p>正在載入蘆洲長安街……</p>
+<div class="bar"><i id="loadbar"></i></div>
+<div id="loadtxt">準備中</div>
+</div></div>
+
+<div class="panel" id="start" hidden><div class="card">
+<h1>長安街<span>送貨王</span></h1>
+<p>到店家取餐、送到客人手上，3 分鐘內送越多越好。送達不會加時間，撞到東西扣 5 秒。三寶從一開始就大量出現！</p>
+<div class="rules">
+<div><b>8+9 攔車</b>跳出對戰框考你問答，答對才放行，答錯扣 5 秒。</div>
+<div><b>阿婆亂過馬路</b>不走斑馬線，看到就減速，按喇叭她會停一下。</div>
+<div><b>逆向來車</b>迎面衝過來，按喇叭他才會閃開。</div>
+<div><b>路邊機車倒車</b>停在路邊的機車突然倒退出來，雙載的騎士還會叫後座 go back！</div>
+<div><b>89 小弟踹車</b>從路邊衝出來踹你，唯一解法是罵他（電腦 Q、手機「罵」）。</div>
+<div><b>水溝蓋水柱</b>騎近時蓋子可能突然劇烈震動，快閃開，被噴到直接遊戲結束！</div>
+</div>
+<p class="keys">電腦：↑ 油門　↓ 煞車／倒車　← → 轉向（騎著轉到底就能迴轉）　空白鍵 喇叭　Q 罵髒話　R 重來<br>手機：左邊方向盤往左右拖，右邊踏板上半油門、下半煞車<br>到光柱旁邊停下來，就會自動取餐或送達。</p>
+<div class="music">
+<label>🎵 背景音樂（撞到停 2 秒）<span id="nBgm">內建走路鼓</span><b>選歌</b><input type="file" accept="audio/*" id="fBgm"></label>
+<label>🔄 迴轉音樂（迴轉時才播）<span id="nTurn">內建轉圈音樂</span><b>選歌</b><input type="file" accept="audio/*" id="fTurn"></label>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">迴轉音樂從第幾秒開始（副歌）<input type="number" id="turnAt" min="0" step="0.5" value="24" style="width:70px;display:block;background:#3a404c;color:#fff;border:0;border-radius:8px;padding:5px 8px;font:inherit"></div>
+<div style="color:#8d929c;font-size:12px">不選就播內建的走路鼓和轉圈音樂。</div>
+</div>
+<label class="pname">你的名字（排行榜用）<input id="pname" maxlength="12" placeholder="例：蘆洲車神" autocomplete="nickname"></label>
+<div class="lb" id="lbStart"></div>
+<button class="go" id="gobtn">開始送貨</button>
+</div></div>
+
+<div class="panel" id="over" hidden><div class="card">
+<h1 id="overtitle">收工！</h1>
+<div class="score">
+<div>這輪送達<b id="sDel">0</b><small id="sTot" style="color:#b9bcc4"></small></div>
+<div>分數<b id="sPts">0</b></div>
+<div>被扣的秒數<b id="sHit">0</b></div>
+<div>最佳紀錄<b id="sBest">0</b></div>
+</div>
+<p id="overmsg"></p>
+<div class="lb" id="lbOver"></div>
+<button class="go" id="againbtn">再送一輪</button>
+</div></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;padding:max(10px,env(safe-area-inset-top)) 10px 0}
+.top{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.chip{background:rgba(20,22,27,.82);border-radius:12px;padding:5px 10px;font-weight:700;white-space:nowrap}
+.chip b{font-size:24px;line-height:1;color:var(--yellow);font-weight:900}
+#time.low b{color:#ff4d4d}
+#time.hard{box-shadow:0 0 0 2px #ff4d4d}
+#restart{pointer-events:auto;border:0;color:#fff}
+#order{margin:8px auto 0;max-width:480px;background:rgba(20,22,27,.86);border-left:6px solid var(--orange);border-radius:0 12px 12px 0;padding:7px 12px}
+#order .step{font-size:13px;color:#b9bcc4}
+#order .what{font-size:18px;font-weight:900}
+#order .dist{font-size:14px;color:var(--yellow)}
+#order.drop{border-left-color:var(--green)}
+#map{margin:8px auto 0;max-width:480px;height:14px;position:relative;background:rgba(20,22,27,.8);border-radius:7px}
+#map i{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;margin-left:-5px}
+#map .me{background:#4ea3ff;box-shadow:0 0 0 2px #fff}
+#map .x{top:0;width:2px;height:14px;border-radius:0;background:#555b66;margin:0}
+#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);font-size:clamp(24px,6vw,42px);font-weight:900;color:#fff;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s;text-align:center;white-space:nowrap;z-index:12;pointer-events:none}
+#msg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#msg small{display:block;font-size:.5em;color:var(--yellow)}
+#ring{position:fixed;left:50%;top:58%;width:70px;height:70px;margin:-35px;border-radius:50%;background:conic-gradient(var(--green) var(--p,0%),rgba(255,255,255,.15) 0);opacity:0;pointer-events:none}
+#ring.on{opacity:1}
+#speed{position:fixed;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));font-weight:900;font-size:26px;text-shadow:0 2px 0 #000;pointer-events:none}
+#speed small{font-size:14px}
+</style>
+<div id="hud" hidden>
+<div class="top">
+<div class="chip" id="time">時間 <b>180</b></div>
+<div class="chip">送達 <b id="dels">0</b><small id="tot" style="display:block;font-size:11px;color:#b9bcc4;line-height:1.2">累計 0</small></div>
+<div class="chip">分數 <b id="pts">0</b></div>
+<button class="chip" id="restart" aria-label="重新開始">↻ 重來</button>
+</div>
+<div id="order"><div class="step"></div><div class="what">—</div><div class="dist"></div></div>
+<div id="map"></div>
+</div>
+<div id="msg"></div>
+<div id="ring"></div>
+<div id="speed" hidden>0<small> km/h</small></div>
+
+<style>
+#pad{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));z-index:11;pointer-events:none}
+#steer{pointer-events:auto;position:relative;width:min(46vw,190px);height:96px;border-radius:48px;background:rgba(20,22,27,.55);border:3px solid rgba(255,255,255,.45);touch-action:none}
+#steer::before,#steer::after{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;color:rgba(255,255,255,.6)}
+#steer::before{content:"◀";left:16px}#steer::after{content:"▶";right:16px}
+#knob{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .08s}
+#steer.on{border-color:var(--orange)}
+#rightpad{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+#acts{display:flex;flex-direction:column;gap:10px}
+#acts button{width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(20,22,27,.6);color:#fff;font-size:18px;font-weight:900;touch-action:none}
+#acts .curse{background:rgba(216,30,30,.55)}
+#acts button.on{background:var(--orange);border-color:#fff}
+#pedal{position:relative;width:84px;height:170px;border-radius:24px;border:3px solid rgba(255,255,255,.5);overflow:hidden;touch-action:none;display:flex;flex-direction:column}
+#pedal span{display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff}
+#pedal .pg{flex:6;background:rgba(47,210,122,.35)}
+#pedal .pb{flex:4;background:rgba(216,60,60,.35);border-top:2px solid rgba(255,255,255,.4)}
+#pedal .pg.on{background:rgba(47,210,122,.85)}#pedal .pb.on{background:rgba(216,60,60,.85)}
+@media (hover:hover) and (pointer:fine){#pad{display:none}}
+</style>
+<div id="pad" hidden>
+<div id="steer" aria-label="方向：按住往左或往右拖"><div id="knob"></div></div>
+<div id="rightpad">
+ <div id="acts"><button class="curse" data-k="curse" aria-label="罵髒話">罵</button><button data-k="horn" aria-label="喇叭">叭</button></div>
+ <div id="pedal" aria-label="上半部油門，下半部煞車"><span class="pg">油</span><span class="pb">煞</span></div>
+</div>
+</div>
+
+<style>
+/* ---------- battle (handheld RPG style) ---------- */
+#battle{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#000;font-family:"Noto Sans TC",system-ui,sans-serif}
+#battle .field{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#bfe6f2 0 22%,#d8f0c8 22% 40%,#9fd889 40% 100%)}
+#battle .field::before{content:"";position:absolute;left:0;right:0;top:22%;height:6%;background:repeating-linear-gradient(90deg,#c8ead0 0 40px,#b9e2c2 40px 80px)}
+.plat{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8fcf5a 0 55%,#6eb046 56% 100%);box-shadow:inset 0 -6px 0 #5a9a3a}
+#bfoe{position:absolute;right:7%;top:12%;width:min(36vw,220px);text-align:center}
+#bfoe .plat{left:-10%;right:-10%;bottom:-6%;height:22%}
+#bme{position:absolute;left:5%;bottom:0;width:min(40vw,250px);text-align:center}
+#bme .plat{left:-14%;right:-14%;bottom:-8%;height:20%}
+.spr{position:relative;width:100%;height:auto;image-rendering:pixelated;z-index:1}
+.info{position:absolute;background:#f8f8e8;color:#303030;border:3px solid #505050;border-radius:10px 2px 10px 2px;padding:6px 12px;font-weight:900;min-width:190px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.info .nm{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.hp{display:flex;align-items:center;gap:6px;font-size:12px;color:#d06010;margin-top:3px}
+.hp i{flex:1;height:8px;border:2px solid #505050;border-radius:5px;background:#505050;overflow:hidden;position:relative}
+.hp i::after{content:"";position:absolute;inset:0;width:var(--hp,100%);background:#38d060;transition:width .8s}
+.hp i.mid::after{background:#f8c830}.hp i.low::after{background:#f05038}
+#foeinfo{left:5%;top:8%}
+#meinfo{right:5%;bottom:10%}
+.dlg{flex:none;background:#283848;padding:8px;border-top:4px solid #e0a020}
+.dlg .box{background:#f8f8f8;color:#202020;border:4px solid #6080a0;border-radius:8px;padding:10px 14px;min-height:92px}
+#btext{margin:0;font-size:clamp(16px,4.2vw,21px);font-weight:700;line-height:1.45}
+#btext em{font-style:normal;color:#c02020}
+#bopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#bopts button{background:#fff;border:3px solid #304860;border-radius:8px;padding:9px 8px;font-size:clamp(15px,4vw,18px);font-weight:900;color:#202020;text-align:left}
+#bopts button::before{content:"▶ ";color:transparent}
+#bopts button:hover::before,#bopts button:focus-visible::before{color:#202020}
+#bopts button.bad{background:#f8d0d0;border-color:#c02020}
+#bopts button.good{background:#c8f0c8;border-color:#209020}
+#bopts button:disabled{opacity:.6}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#bflash{position:fixed;inset:0;z-index:31;pointer-events:none;background:#fff;opacity:0}
+#bflash.go{animation:fl .9s}
+@keyframes fl{0%,30%,60%{opacity:0}15%,45%,75%{opacity:1}100%{opacity:0}}
+#bpen{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:40px;font-weight:900;color:#f03030;text-shadow:0 3px 0 #fff;opacity:0;transition:opacity .2s;z-index:3}
+#bpen.on{opacity:1}
+</style>
+<div id="battle" hidden>
+<div class="field">
+ <div class="info" id="foeinfo"><div class="nm"><span>8+9</span><span>Lv.17</span></div><div class="hp">HP<i id="foehp"></i></div></div>
+ <div id="bfoe"><div class="plat"></div><canvas class="spr" id="foeSpr" width="40" height="56"></canvas></div>
+ <div id="bme"><div class="plat"></div><canvas class="spr" id="meSpr" width="40" height="44"></canvas></div>
+ <div class="info" id="meinfo"><div class="nm"><span>外送員</span><span>Lv.1</span></div><div class="hp">時間<i id="mehp"></i></div></div>
+ <div id="bpen">-5 秒</div>
+</div>
+<div class="dlg"><div class="box"><p id="btext"></p><div id="bopts"></div></div></div>
+</div>
+<div id="bflash"></div>
+
+<script id="colldata" type="application/json">{"parked":[[-4.61,1.5],[-4.64,6.5],[-4.61,7.5],[-4.67,14.5],[-4.68,16.5],[-4.53,17.5],[-4.66,19.5],[-4.65,22.5],[-4.59,28.5],[-4.54,29.5],[-4.6,30.5],[-4.67,32.5],[-4.63,38.5],[-4.65,39.5],[-4.53,41.5],[-4.65,42.5],[-4.57,43.5],[-4.53,45.5],[-4.53,48.5],[4.57,4.5],[4.55,5.5],[4.66,6.5],[4.64,9.5],[4.53,10.5],[4.68,11.5],[4.57,13.5],[4.61,16.5],[4.61,18.5],[4.53,21.5],[4.66,24.5],[4.54,27.5],[4.54,30.5],[4.55,31.5],[4.58,32.5],[4.68,33.5],[4.58,38.5],[4.61,39.5],[4.54,41.5],[4.39,42.52],[4.45,43.52],[4.43,44.52],[4.46,46.52],[4.43,49.52],[-4.56,62.5],[4.61,62.5],[-4.67,63.5],[4.59,63.5],[4.64,64.5],[-4.63,65.5],[-4.61,66.5],[4.65,66.5],[-4.55,67.5],[4.66,67.5],[-4.61,68.5],[4.56,68.5],[-4.59,69.5],[-4.52,70.5],[-4.59,71.5],[-4.65,72.5],[4.57,73.5],[-4.55,75.5],[4.66,76.5],[4.63,77.5],[4.68,79.5],[4.64,83.5],[-4.66,84.5],[4.66,85.5],[4.67,86.5],[-4.57,90.5],[4.6,91.5],[-4.57,92.5],[4.63,92.5],[-4.62,93.5],[-4.64,95.5],[4.62,95.5],[-4.61,96.5],[4.65,96.5],[-4.63,97.5],[-4.67,98.5],[4.59,100.5],[-4.6,101.5],[4.56,101.5],[4.58,102.5],[-4.66,103.5],[4.6,105.5],[-4.62,107.5],[-4.67,108.5],[-4.53,109.5],[4.65,109.5],[-4.56,110.5],[-4.67,111.5],[4.6,112.5],[-4.6,113.5],[-4.52,115.5],[4.58,115.5],[4.67,116.5],[4.59,118.5],[4.65,119.5],[4.61,121.5],[4.57,123.5],[4.58,124.5],[-4.56,125.5],[-4.64,127.5],[-4.54,128.5],[4.64,128.5],[-4.63,129.5],[4.6,130.5],[4.57,131.5],[-4.57,132.5],[-4.63,135.5],[-4.52,136.5],[4.55,136.5],[-4.56,137.5],[-4.52,140.5],[4.57,140.5],[-4.57,142.5],[-4.52,143.5],[4.62,143.5],[4.57,144.5],[-4.56,145.5],[-4.57,146.5],[4.56,146.5],[4.54,148.5],[-4.57,149.5],[4.54,149.5],[-4.55,153.5],[-4.56,157.5],[4.54,157.5],[-4.56,158.5],[4.53,158.5],[-4.54,160.5],[-4.56,161.5],[4.55,161.5],[4.61,162.5],[4.63,163.5],[-4.57,168.5],[4.62,168.5],[-4.57,170.5],[4.67,170.5],[-4.64,171.5],[4.66,171.5],[4.6,172.5],[-4.58,173.5],[4.57,173.5],[-4.55,175.5],[-4.58,176.5],[-4.58,189.0],[4.57,189.0],[-4.65,191.0],[4.68,191.0],[-4.52,195.0],[4.58,196.0],[-4.64,197.0],[4.62,197.0],[4.59,198.0],[-4.52,200.0],[4.63,200.0],[4.63,201.0],[-4.57,202.0],[-4.52,203.0],[4.54,203.0],[4.55,205.0],[4.62,208.0],[4.54,209.0],[4.52,210.0],[4.62,212.0],[4.6,213.0],[-4.56,214.0],[4.63,214.0],[4.56,217.0],[-4.56,218.0],[4.64,218.0],[-4.52,219.0],[-4.64,220.0],[-4.64,221.0],[4.64,225.0],[4.66,226.0],[4.61,227.0],[4.58,229.0],[-4.58,230.0],[4.55,230.0],[-4.53,232.0],[4.64,232.0],[-4.55,246.0],[4.58,247.0],[-4.58,248.0],[4.54,248.0],[-4.66,249.0],[-4.63,250.0],[4.53,250.0],[-4.57,253.0],[-4.64,254.0],[-4.64,255.0],[-4.55,256.0],[4.54,257.0],[-4.64,262.0],[-4.6,263.0],[4.58,263.0],[4.57,264.0],[-4.62,267.0],[4.58,267.0],[4.57,268.0],[4.62,269.0]]}</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+{
+const $=id=>document.getElementById(id);
+// game coords: x lateral, s along street; three: (x, y, -s)
+const S_MIN=-11, S_MAX=282, CURB=5.05;
+const CROSS=[[-12,0],[51.5,61.5],[178,188],[233,245]];
+const SHOPS=[
+ {n:'八方雲集',s:5,side:-1},{n:'七海生猛海鮮',s:6,side:1},{n:'小鍋仔',s:23,side:-1},{n:'上品園牛肉麵',s:87,side:-1},
+ {n:'豪季水餃',s:88,side:1},{n:'Q Burger',s:135,side:-1},{n:'億饗鴨肉羹',s:153,side:-1},{n:'廟口排骨飯',s:191,side:1},
+ {n:'洲河豆漿',s:205,side:-1},{n:'石峰烤肉飯',s:262,side:-1}];
+const CUSTOMERS=[
+ {n:'帝王大樓住戶',s:46,side:1},{n:'明暘診所',s:70,side:1},{n:'新資生藥局',s:112,side:-1},{n:'金璧金飾',s:133,side:1},
+ {n:'理方藥局',s:161,side:-1},{n:'雙鴻牙醫',s:210,side:1},{n:'富士數位',s:218,side:1},{n:'中華電信',s:227,side:1},
+ {n:'蘆美學牙醫',s:228,side:-1},{n:'全聯福利中心',s:252,side:1},{n:'喵喵港',s:166,side:-1},{n:'Mr.WISH',s:107,side:-1}];
+const CARS=[{x:3.1,s:31},{x:-3.1,s:98},{x:3.1,s:146},{x:-3.1,s:214},{x:3.1,s:259}];
+const GAME_TIME=180, HARD_LEFT=999, PEN=5, EASY_CHANCE=.35;
+const QUIZ=[
+ ['原子序 26 的元素是？',['鐵','銅','鋅','鎳']],
+ ['「洛陽紙貴」的典故來自哪部作品？',['左思《三都賦》','曹植《洛神賦》','蘇軾《赤壁賦》','張衡《兩京賦》']],
+ ['「文藝復興三傑」不包括誰？',['林布蘭','達文西','米開朗基羅','拉斐爾']],
+ ['台北帝國大學是現在的哪一所學校？',['台灣大學','台灣師範大學','成功大學','政治大學']],
+ ['人體最小的骨頭在哪裡？',['耳朵裡','手指','腳趾','鼻子']],
+ ['「光年」是用來量什麼的單位？',['距離','時間','速度','亮度']],
+ ['《紅樓夢》的作者是？',['曹雪芹','吳承恩','施耐庵','羅貫中']],
+ ['地球大氣中含量最多的氣體是？',['氮氣','氧氣','二氧化碳','氬氣']],
+ ['玉山主峰海拔大約幾公尺？',['3952 公尺','3886 公尺','4010 公尺','3742 公尺']],
+ ['秦始皇在西元前哪一年統一六國？',['西元前 221 年','西元前 206 年','西元前 256 年','西元前 230 年']],
+ ['下列哪一個是質數？',['97','91','87','93']],
+ ['13 × 17 等於多少？',['221','211','231','207']],
+ ['鑽石主要是由什麼元素構成？',['碳','矽','鈣','鋁']],
+ ['〈出師表〉是誰寫的？',['諸葛亮','曹操','司馬懿','劉備']],
+ ['聲音在哪一種物質裡傳得最快？',['鋼鐵','水','空氣','真空']],
+ ['台灣面積最大的縣市是？',['花蓮縣','南投縣','台東縣','高雄市']],
+ ['蘆洲湧蓮寺主祀哪一位神明？',['觀世音菩薩','媽祖','關聖帝君','城隍爺']],
+ ['正六邊形的一個內角是幾度？',['120 度','108 度','135 度','144 度']],
+ ['莎士比亞四大悲劇不包括哪一部？',['羅密歐與茱麗葉','哈姆雷特','馬克白','李爾王']],
+ ['太陽系中自轉一圈最久的行星是？',['金星','水星','火星','海王星']],
+ ['「臥薪嘗膽」的主角是誰？',['勾踐','夫差','范蠡','伍子胥']],
+ ['清代主持興建台灣第一條鐵路的是？',['劉銘傳','沈葆楨','丘逢甲','林爽文']],
+ ['DNA 雙螺旋結構是誰提出的？',['華生與克里克','孟德爾','達爾文','巴斯德']],
+ ['「醍醐灌頂」的「醍醐」原本是指？',['乳製品的精華','一種烈酒','一種茶','一種藥草']],
+ ['牛頓第三運動定律講的是？',['作用力與反作用力','慣性','F＝ma','萬有引力']],
+ ['坎培拉是哪個國家的首都？',['澳洲','紐西蘭','加拿大','南非']],
+ ['2 的 10 次方是多少？',['1024','1000','2048','512']],
+ ['「四書」不包括哪一本？',['詩經','論語','孟子','中庸']],
+ ['台北 101 的高度大約是？',['508 公尺','452 公尺','632 公尺','828 公尺']],
+ ['第二次世界大戰在哪一年結束？',['1945 年','1944 年','1946 年','1939 年']],
+ ['世界上面積最大的國家是？',['俄羅斯','加拿大','中國','美國']],
+ ['莫札特是哪一國人？',['奧地利','德國','義大利','法國']]];
+
+// ---------- renderer / scene ----------
+const R=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.setSize(innerWidth,innerHeight);
+R.outputColorSpace=THREE.SRGBColorSpace; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+$('view').appendChild(R.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xb9c6d6); scene.fog=new THREE.Fog(0xb9c6d6,70,230);
+const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.3,500);
+scene.add(new THREE.HemisphereLight(0xe8eeff,0x5a554e,1.7));
+const sun=new THREE.DirectionalLight(0xfff4e6,2.3); sun.castShadow=true;
+const SH=24, SMAP=1024;
+sun.shadow.mapSize.set(SMAP,SMAP); Object.assign(sun.shadow.camera,{left:-SH,right:SH,top:SH,bottom:-SH,near:1,far:110});
+sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.04;
+scene.add(sun,sun.target);
+const LD=new THREE.Vector3(18,35,12).normalize(), LR=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),LD).normalize(), LU=new THREE.Vector3().crossVectors(LD,LR);
+const TX=2*SH/SMAP;
+function placeSun(p){ // snap shadow camera to texel grid -> no shimmering
+  const a=Math.round(p.dot(LR)/TX)*TX,b=Math.round(p.dot(LU)/TX)*TX,c=p.dot(LD);
+  sun.target.position.copy(LR).multiplyScalar(a).addScaledVector(LU,b).addScaledVector(LD,c);
+  sun.position.copy(sun.target.position).addScaledVector(LD,50);
+}
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+const V=(x,s,y=0)=>new THREE.Vector3(x,y,-s);
+
+function tileify(m){
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <color_fragment>',
+     '#include <color_fragment>\nvec2 tc=vec2(vWP.x+vWP.z,vWP.y)*10.0;vec2 gd=abs(fract(tc)-0.5);float mo=step(0.45,max(gd.x,gd.y));diffuseColor.rgb*=mix(1.0,1.1,mo);\nfloat st=fract(sin(floor(vWP.x*2.0+vWP.z*2.0)*12.9898)*43758.5)*0.12;diffuseColor.rgb*=1.0-st*smoothstep(0.0,25.0,vWP.y)*0.6;');
+  };
+}
+
+// ---------- low-poly people & vehicles ----------
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7});
+function box(w,h,d,c,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=true;return m}
+function ball(r,c,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M(c));m.position.set(x,y,z);m.castShadow=true;return m}
+function cyl(r,h,c,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),M(c));m.position.set(x,y,z);m.castShadow=true;return m}
+function person(o){
+  const g=new THREE.Group(), sk=o.skin||0xc68a5a;
+  const legL=box(.15,.8,.17,o.pants,-.11,.4,0), legR=box(.15,.8,.17,o.pants,.11,.4,0);
+  if(o.slippers){legL.add(box(.16,.04,.28,0x2a63d9,0,-.4,.05));legR.add(box(.16,.04,.28,0x2a63d9,0,-.4,.05))}
+  const body=new THREE.Group(); body.position.y=.8;
+  body.add(box(.42,.6,.24,o.shirt,0,.3,0));
+  if(o.tank){body.add(box(.1,.42,.12,sk,-.27,.32,0),box(.1,.42,.12,sk,.27,.32,0))}
+  const armL=box(.1,.55,.12,o.tank?sk:o.shirt,-.27,.3,0), armR=box(.1,.55,.12,o.tank?sk:o.shirt,.27,.3,0);
+  armL.geometry.translate(0,-.22,0); armR.geometry.translate(0,-.22,0); armL.position.y=.55; armR.position.y=.55;
+  body.add(armL,armR);
+  body.add(ball(.15,sk,0,.78,0));
+  if(o.hair) body.add(box(.3,.09,.3,o.hair,0,.9,0));
+  if(o.bun) body.add(ball(.09,o.bun,0,.92,.13));
+  g.add(legL,legR,body); g.userData={legL,legR,armL,armR,body};
+  return g;
+}
+function seat(p){const u=p.userData;u.legL.rotation.x=u.legR.rotation.x=1.3;u.armL.rotation.x=u.armR.rotation.x=1.05;u.armL.rotation.z=-.12;u.armR.rotation.z=.12;u.body.rotation.x=-.22} // knees and hands forward, on the handlebar
+function scooter(color,rider){
+  const g=new THREE.Group();
+  g.add(box(.5,.45,.9,color,0,.6,.35),box(.5,.12,.5,0x333333,0,.4,-.2),box(.55,.7,.22,color,0,.65,-.55),box(.38,.1,.8,0x151515,0,.9,.35),box(.7,.05,.06,0x222222,0,1.05,-.6));
+  for(const z of [-.7,.62]){const w=cyl(.26,.12,0x111111,0,.26,z);w.rotation.z=Math.PI/2;g.add(w)}
+  g.add(box(.3,.08,.04,0xfff2c0,0,.92,-.67));
+  if(rider){const p=person(rider);p.position.set(0,.35,.25);seat(p);p.userData.body.add(ball(.19,rider.helmet||0xffffff,0,.8,0));g.add(p)}
+  return g;
+}
+function car(color){
+  const g=new THREE.Group();
+  g.add(box(1.8,.7,4.2,color,0,.65,0),box(1.6,.6,2.2,0x1c2a35,0,1.25,.2),box(1.62,.08,2.0,color,0,1.58,.2));
+  for(const [x,z] of [[-.85,-1.3],[.85,-1.3],[-.85,1.3],[.85,1.3]]){const w=cyl(.34,.25,0x111111,x,.34,z);w.rotation.z=Math.PI/2;g.add(w)}
+  // hazard lights blink softly (not a hard on/off strobe)
+  const hm=new THREE.MeshStandardMaterial({color:0xffaa00,emissive:0xff8800,emissiveIntensity:0});
+  for(const [x,z] of [[-.7,2.11],[.7,2.11],[-.7,-2.11],[.7,-2.11]]){const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.05),hm);h.position.set(x,.8,z);g.add(h)}
+  g.userData.hm=hm;
+  return g;
+}
+
+// ---------- the player: a proper delivery rider ----------
+const COURIER=0x13a37e, COURIER_D=0x0d7a5e;
+function refl(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:0xe8eef0,emissive:0xb8c4c8,emissiveIntensity:.35,metalness:.6,roughness:.25}));m.position.set(x,y,z);return m}
+function tattooMat(skin){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#'+skin.toString(16).padStart(6,'0');x.fillRect(0,0,256,256);
+  x.lineCap='round';
+  for(let r=0;r<9;r++)for(let k=0;k<7;k++){const cx=k*40+(r%2)*20,cy=r*30+10;   // dragon scales
+    x.fillStyle=r%3?'#1f4d52':'#2a6a5e';x.beginPath();x.arc(cx,cy,19,Math.PI,0);x.fill();
+    x.strokeStyle='#0b1a1c';x.lineWidth=3;x.beginPath();x.arc(cx,cy,19,Math.PI,0);x.stroke()}
+  x.strokeStyle='#0b1a1c';x.lineWidth=7;                                          // cloud swirls
+  for(const [cx,cy] of [[60,70],[190,150],[90,210]]){x.fillStyle='#e8dcc0';x.beginPath();x.arc(cx,cy,26,0,7);x.fill();x.stroke();
+    x.beginPath();x.arc(cx,cy,13,0,5);x.stroke()}
+  x.fillStyle='#c0282a';                                                          // red flames
+  for(const [fx,fy] of [[170,50],[30,150],[220,230]]){x.beginPath();x.moveTo(fx,fy+30);x.quadraticCurveTo(fx-18,fy,fx,fy-28);x.quadraticCurveTo(fx+6,fy,fx+18,fy+30);x.fill();x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({map:t,roughness:.65});
+}
+function courier(){ // 8+9 style rider: 飛機頭, no helmet, tank top, gold chain, tattoo, shorts, 藍白拖
+  const sk=0xb8784a, p=person({shirt:0x111111,pants:sk,skin:sk,tank:true,slippers:true}), u=p.userData;
+  for(const l of [u.legL,u.legR])l.add(box(.18,.36,.2,0x34507a,0,.22,0));            // denim shorts
+  u.body.add(box(.44,.08,.26,0x34507a,0,.02,0));                                      // waistband
+  const hair=0x151515;
+  u.body.add(box(.31,.07,.3,hair,0,.92,.02));                                         // short top
+  u.body.add(box(.04,.12,.22,0x8a5a3a,-.155,.8,.02),box(.04,.12,.22,0x8a5a3a,.155,.8,.02)); // faded sides
+  const quiff=box(.27,.2,.2,hair,0,1.0,-.06);quiff.rotation.x=-.45;u.body.add(quiff);  // 飛機頭 sweeping up and forward
+  const tip=box(.24,.08,.16,hair,0,1.1,-.17);tip.rotation.x=-.7;u.body.add(tip);
+  u.body.add(box(.24,.025,.02,0xc9a24a,0,1.09,-.24));                                  // bleached streak
+  const shades=box(.3,.06,.04,0x0a0a0a,0,.8,-.15);shades.material.metalness=.8;shades.material.roughness=.1;u.body.add(shades);
+  const chain=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,6,20),new THREE.MeshStandardMaterial({color:0xffd23f,metalness:1,roughness:.25}));
+  chain.rotation.x=Math.PI/2-.35;chain.position.set(0,.6,-.04);u.body.add(chain);       // gold chain
+  // full tattoo sleeves (dragon scales, clouds, flames) on both arms, shoulders and the back of the neck
+  const ink=tattooMat(sk);
+  u.armL.material=ink;u.armR.material=ink;
+  for(const m of u.body.children)if(m.geometry?.parameters?.height===.42&&m.geometry.parameters.width===.1)m.material=ink; // tank-top bare arm panels
+  u.body.add(box(.12,.16,.26,0,-.26,.6,0),box(.12,.16,.26,0,.26,.6,0));               // bare shoulders
+  u.body.children.slice(-2).forEach(m=>m.material=ink);
+  const nape=box(.12,.1,.02,0,0,.66,.13);nape.material=ink;u.body.add(nape);
+  const back=box(.26,.14,.02,0,0,.5,.125);back.material=ink;u.body.add(back);          // tattoo peeking out of the tank top
+  u.armL.add(box(.11,.05,.13,0xffd23f,0,-.44,0));                                      // gold bracelet
+  return p;
+}
+function deliveryBox(){
+  const g=new THREE.Group();g.position.set(0,1.2,.8);
+  const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#13a37e';x.fillRect(0,0,256,256);x.fillStyle='#fff';x.fillRect(0,22,256,16);
+  x.font='900 92px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('外送',128,120);
+  x.font='700 34px "Noto Sans TC",sans-serif';x.fillText('長安街送貨王',128,196);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const side=M(COURIER),face=new THREE.MeshStandardMaterial({map:tex,roughness:.6});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.58,.52,.5),[side,side,M(0xf2f2f2),side,face,side]); b.castShadow=true; g.add(b); // +z face (towards camera) shows the label
+  g.add(refl(.6,.04,.52,0,-.12,0));
+  g.add(box(.2,.04,.04,0x222222,0,.28,0));                                           // handle
+  g.add(box(.5,.06,.06,0x333333,0,-.29,.15),box(.5,.06,.06,0x333333,0,-.29,-.15));    // rack straps
+  return g;
+}
+
+// ---------- delivery marker ----------
+function label(text,color){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  x.fillStyle=color;x.beginPath();x.roundRect(8,8,496,112,28);x.fill();
+  x.fillStyle='#fff';x.font='900 56px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,68);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(5,1.25,1);sp.renderOrder=9;return sp;
+}
+const marker=new THREE.Group(); scene.add(marker);
+const beamMat=new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.3,depthWrite:false});
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,14,24,1,true),beamMat); beam.position.y=7; marker.add(beam);
+const ringMesh=new THREE.Mesh(new THREE.RingGeometry(1.5,2.1,40),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
+ringMesh.rotation.x=-Math.PI/2;ringMesh.position.y=.08;marker.add(ringMesh);
+const arrow=new THREE.Mesh(new THREE.ConeGeometry(.6,1.2,4),new THREE.MeshBasicMaterial({color:0xffd23f}));arrow.rotation.x=Math.PI;arrow.position.y=6;marker.add(arrow);
+let markerLabel=null;
+function setMarker(t,kind){
+  const col=kind==='pick'?'#ff6a1a':'#22b866';
+  beamMat.color.set(col); ringMesh.material.color.set(col);
+  if(markerLabel) marker.remove(markerLabel);
+  markerLabel=label((kind==='pick'?'取餐 ':'送達 ')+t.n,col); markerLabel.position.y=8.2; marker.add(markerLabel);
+  marker.position.copy(V(t.side*3.4,t.s));
+}
+
+// ---------- manholes with water jets ----------
+function grateTex(){
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.fillStyle='#2c2c2c';x.beginPath();x.arc(64,64,62,0,7);x.fill();
+  x.strokeStyle='#4a4a4a';x.lineWidth=5;x.beginPath();x.arc(64,64,58,0,7);x.stroke();
+  x.fillStyle='#0d0d0d';for(let i=0;i<7;i++)x.fillRect(22+i*13,24,6,80);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const coverMat=new THREE.MeshStandardMaterial({map:grateTex(),roughness:.5,metalness:.4,polygonOffset:true,polygonOffsetFactor:-6});
+const jetMat=new THREE.MeshStandardMaterial({color:0xe6f4ff,transparent:true,opacity:.55,roughness:.05,metalness:.1,emissive:0x6a90aa,emissiveIntensity:.25,depthWrite:false});
+const wetMat=new THREE.MeshStandardMaterial({color:0x1a1d22,roughness:.05,metalness:.3,transparent:true,opacity:0,depthWrite:false});
+const covers=[];
+function makeCovers(){
+  for(let s=14;s<272;s+=20+Math.random()*8){
+    if(CROSS.some(c=>s>c[0]-2&&s<c[1]+2))continue;
+    const x=(Math.random()<.5?-1:1)*(.8+Math.random()*3.2);
+    const g=new THREE.Group();g.position.copy(V(x,s));
+    const lid=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.04,24),coverMat);lid.position.y=.03;lid.receiveShadow=true;g.add(lid);
+    const jet=new THREE.Group();jet.visible=false;
+    // a narrow, slightly wobbly water column with spray that falls back down
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.08,.2,1,10,6,true),jetMat);col.position.y=.5;jet.add(col);
+    const top=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),jetMat);jet.add(top);
+    const drops=[];for(let i=0;i<26;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.03,5,4),jetMat);jet.add(d);drops.push({m:d,a:Math.random()*6.28,o:Math.random(),r:.4+Math.random()*.9})}
+    const wet=new THREE.Mesh(new THREE.CircleGeometry(1.3,24),wetMat.clone());wet.rotation.x=-Math.PI/2;wet.position.y=.035;g.add(wet);
+    g.add(jet);scene.add(g);
+    covers.push({x,s,g,lid,jet,col,top,drops,wet,st:'idle',t:0,h:0});
+  }
+}
+function updateCovers(dt,hard){
+  for(const c of covers){
+    c.t-=dt;
+    if(c.st==='idle'){c.lid.position.y=.03;c.lid.rotation.set(0,c.lid.rotation.y,0);c.wet.material.opacity=Math.max(0,c.wet.material.opacity-dt*.08);
+      // only the cover you are riding up to can go off: it triggers about 1.8 s before you'd reach it
+      const ahead=(c.s-playerS)*fwd(), reach=Math.max(7,Math.abs(vel)*1.9);
+      if(state==='play'&&c.t<=0&&ahead>0&&ahead<reach&&Math.abs(c.x-playerX)<4){
+        c.t=10; if(Math.random()<(hard?.8:.55)){c.st='warn';c.t=1.4;rumble()}}}
+    else if(c.st==='warn'){
+      const k=1-c.t/1.4;                                                   // shaking gets stronger
+      c.lid.position.y=.03+Math.abs(Math.sin(tNow*38))*(.06+.18*k);c.lid.rotation.x=Math.sin(tNow*29)*.25*k;c.lid.rotation.z=Math.cos(tNow*33)*.25*k;c.lid.rotation.y+=dt*4;
+      c.jet.visible=true;c.col.scale.set(1,.01,1);c.top.scale.setScalar(.001);
+      for(const d of c.drops){const f=(tNow*2.5+d.o)%1;d.m.visible=d.o<.3+.5*k;d.m.position.set(Math.cos(d.a)*f*.5,Math.max(0,.5*k*f*(1-f)*4),Math.sin(d.a)*f*.5)}
+      c.wet.material.opacity=Math.min(.35,c.wet.material.opacity+dt*.3);
+      if(Math.hypot(c.x-playerX,c.s-playerS)<14)shake=Math.max(shake,.06+.12*k);
+      if(c.t<=0){c.st='jet';c.t=1.6;whoosh()}}
+    else if(c.st==='jet'){
+      const life=1.6-c.t, fade=c.t<.4?c.t/.4:1;           // rises fast, dies down at the end
+      c.h=Math.min(2.3,c.h+dt*14); const h=c.h*fade*(.9+Math.sin(tNow*23)*.06+Math.sin(tNow*37)*.04);
+      c.col.scale.set(1+Math.sin(tNow*31)*.15,Math.max(.01,h),1+Math.cos(tNow*27)*.15);c.col.position.y=h/2;
+      c.col.rotation.z=Math.sin(tNow*7)*.04;c.top.position.y=h;c.top.scale.setScalar((.8+Math.sin(tNow*19)*.25)*fade);
+      c.lid.position.y=.03+.25*fade+Math.sin(tNow*30)*.03;
+      c.wet.material.opacity=Math.min(.55,c.wet.material.opacity+dt*.6);
+      for(const d of c.drops){const f=(tNow*1.3+d.o)%1;d.m.position.set(Math.cos(d.a)*f*d.r,Math.max(0,h+.3*h*f-1.6*h*f*f),Math.sin(d.a)*f*d.r);d.m.visible=fade>.2}
+      if(state==='play'&&h>.6&&Math.hypot(c.x-playerX,c.s-playerS)<.8)blowUp();
+      if(c.t<=0){c.st='idle';c.t=12;c.jet.visible=false;c.h=0}}
+  }
+}
+
+// ---------- audio ----------
+let AC=null;
+function tone(f,d,type='square',v=.12,at=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d)}
+function noise(d,v,lp){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start()}
+const horn=()=>{tone(392,.35,'square',.08);tone(494,.35,'square',.08)};
+const crash=()=>noise(.3,.35,4000), whoosh=()=>noise(1.2,.25,1200);
+const rumble=()=>{noise(1.4,.5,140);try{navigator.vibrate?.([120,60,120,60,250])}catch(e){}};
+// spoken lines (browser text-to-speech, Taiwanese Mandarin voice when available)
+const VO={zh:null,en:null};
+function pickVoices(){try{const vs=speechSynthesis.getVoices();VO.zh=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null;VO.en=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoices();speechSynthesis.onvoiceschanged=pickVoices}
+function speak(t,o={}){if(!('speechSynthesis' in window))return;try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=o.lang==='en'?'en-US':'zh-TW';const v=VO[o.lang||'zh'];if(v)u.voice=v;u.pitch=o.pitch??.6;u.rate=o.rate??1.15;u.volume=o.vol??1;speechSynthesis.speak(u)}catch(e){}}
+const thug=t=>speak(t,{pitch:.55,rate:1.2});
+const ding=()=>{tone(880,.15,'sine',.2);tone(1320,.25,'sine',.2,.12)};
+const battleJingle=()=>[523,523,659,784,659,784,988].forEach((f,i)=>tone(f,.14,'square',.07,i*.1));
+const wrongSnd=()=>{tone(220,.25,'square',.1);tone(160,.35,'square',.1,.15)};
+
+// ---------- input ----------
+const key={};
+const KM={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'horn'};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.code==='KeyR'&&player&&state!=='load'&&state!=='battle'){begin();e.preventDefault();return}
+  if(state==='battle'&&/^Digit[1-4]$/.test(e.code)){const b=$('bopts').children[+e.code[5]-1];if(b&&!b.disabled)b.click();return}
+  const k=KM[e.code];if(k){key[k]=true;if(k==='horn'&&!e.repeat)honk();e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.code];if(k)key[k]=false});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='KeyQ'&&!e.repeat)curse()});
+for(const b of document.querySelectorAll('#acts button')){
+  const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');if(k==='horn')honk();else curse()});
+  for(const ev of ['pointerup','pointercancel','pointerleave']) b.addEventListener(ev,()=>b.classList.remove('on'));
+}
+// analog steering pad: drag left/right anywhere on it
+let touchSteer=0;
+{const el=$('steer'),kn=$('knob');
+ const mv=e=>{const r=el.getBoundingClientRect();const v=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width/2-20)));touchSteer=Math.abs(v)<.12?0:v;kn.style.transform=`translateX(${v*(r.width/2-36)}px)`};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('on');mv(e)});
+ el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))mv(e)});
+ for(const ev of ['pointerup','pointercancel'])el.addEventListener(ev,()=>{touchSteer=0;kn.style.transform='';el.classList.remove('on')});}
+// pedal: top = gas, bottom = brake, slide between them without lifting
+{const el=$('pedal'),pg=el.querySelector('.pg'),pb=el.querySelector('.pb');
+ const mv=e=>{const r=el.getBoundingClientRect();const gas=(e.clientY-r.top)/r.height<.6;key.gas=gas;key.brake=!gas;pg.classList.toggle('on',gas);pb.classList.toggle('on',!gas)};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);mv(e)});
+ el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))mv(e)});
+ for(const ev of ['pointerup','pointercancel'])el.addEventListener(ev,()=>{key.gas=key.brake=false;pg.classList.remove('on');pb.classList.remove('on')});}
+const clearKeys=()=>{for(const k in key)key[k]=false;touchSteer=0;$('knob').style.transform='';document.querySelectorAll('#pad .on').forEach(b=>b.classList.remove('on'))};
+
+// ---------- music: decoded and played through Web Audio (more reliable on phones than <audio>) ----------
+let bgmTimer=0, turning=false;
+function ensureAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume?.()}catch(e){}return AC}
+function decode(ab){return new Promise((ok,no)=>{try{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
+function BufPlayer(loop){
+  const P={buf:null,src:null,t0:0,off:0,out:null,vol:1,loop,
+    get playing(){return !!P.src},
+    async load(ab){ensureAC();P.stop();P.buf=await decode(ab);P.off=0},
+    play(from){if(!AC||!P.buf)return;if(from!=null){P.stop();P.off=from}if(P.src)return;
+      if(!P.out){P.out=AC.createGain();P.out.connect(AC.destination)}P.out.gain.setValueAtTime(P.vol,AC.currentTime);
+      const s=AC.createBufferSource();s.buffer=P.buf;s.loop=P.loop;s.connect(P.out);const o=P.off%P.buf.duration;s.start(0,o);P.t0=AC.currentTime-o;P.src=s},
+    pause(){if(!P.src)return;P.off=AC.currentTime-P.t0;try{P.src.stop()}catch(e){}P.src.disconnect();P.src=null},
+    stop(){P.pause();P.off=0},
+    setVol(v){P.vol=v;if(P.out)P.out.gain.linearRampToValueAtTime(v,AC.currentTime+.15)}};
+  return P;
+}
+const bgmP=BufPlayer(true), turnP=BufPlayer(true);
+let bgmName='內建走路鼓';
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('changan-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}})}
+async function saveSong(k,f){try{const d=await idb();d.transaction('m','readwrite').objectStore('m').put(f,k)}catch(e){}}
+// default background music: the 走路鼓 track embedded in the page
+function loadDefaultBgm(){return fetch('walkdrum.mp3').then(r=>r.arrayBuffer()).then(ab=>bgmP.load(ab)).catch(()=>{})}
+let picked={bgm:false,turn:false};
+async function useSong(k,f){picked[k]=true;$(k==='bgm'?'nBgm':'nTurn').textContent=f.name||'已選擇';
+  try{await (k==='bgm'?bgmP:turnP).load(await f.arrayBuffer())}catch(e){$(k==='bgm'?'nBgm':'nTurn').textContent='這個檔案無法播放'}}
+$('fBgm').onchange=async e=>{const f=e.target.files[0];if(f){saveSong('bgm',f);await useSong('bgm',f);if(state!=='over')bgmP.play(0)}};
+$('turnAt').onchange=()=>{try{localStorage.setItem('changan_turnAt',$('turnAt').value)}catch(e){}};
+try{const v=localStorage.getItem('changan_turnAt');if(v!==null)$('turnAt').value=v}catch(e){}
+$('fTurn').onchange=e=>{const f=e.target.files[0];if(f){saveSong('turn',f);useSong('turn',f)}};
+ensureAC();
+const musicReady=(async()=>{
+  let saved={};try{const d=await idb();for(const k of ['bgm','turn'])saved[k]=await new Promise(r=>{const q=d.transaction('m').objectStore('m').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){}
+  if(saved.bgm)await useSong('bgm',saved.bgm); else await loadDefaultBgm();
+  if(saved.turn)await useSong('turn',saved.turn);
+})();
+
+// ---------- built-in original Taiwanese-flavoured music (synthesised live, no files) ----------
+// BGM: 電子花車 style - four-on-the-floor, bouncing octave bass, 電子琴 lead on a pentatonic tune, 木魚 ticks.
+// Turn tune: fast swirling pentatonic arpeggios with a wailing 嗩吶-like lead.
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+let noiseBuf=null;
+function nbuf(){if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function kickDrum(out,t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(g,t,.002,.9,.22);o.connect(g).connect(out);o.start(t);o.stop(t+.3)}
+function hat(out,t,v=.18,d=.04){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();f.type='highpass';f.frequency.value=7000;env(g,t,.001,v,d);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+d+.05)}
+function clap(out,t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();f.type='bandpass';f.frequency.value=1500;f.Q.value=.8;env(g,t,.002,.45,.14);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.2)}
+function block(out,t,f0=1250){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f0;env(g,t,.001,.22,.05);o.connect(g).connect(out);o.start(t);o.stop(t+.08)}
+function bass(out,t,m,d){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(220,t+d);env(g,t,.005,.32,d);o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+d+.05)}
+function organ(out,t,m,d,v=.12){ // 電子琴: two detuned squares with vibrato
+  const g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=6;lg.gain.value=mtof(m)*.006;lfo.connect(lg);
+  for(const det of [-6,6]){const o=AC.createOscillator();o.type='square';o.frequency.value=mtof(m);o.detune.value=det;lg.connect(o.frequency);o.connect(g);o.start(t);o.stop(t+d+.1)}
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v*.8,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  g.connect(f).connect(out);lfo.start(t);lfo.stop(t+d+.1)}
+function suona(out,t,m,d,v=.1){ // 嗩吶-ish: bright saw, scoop up into the note, wide vibrato
+  const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter(),lfo=AC.createOscillator(),lg=AC.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(mtof(m-1.5),t);o.frequency.linearRampToValueAtTime(mtof(m),t+.05);
+  lfo.frequency.value=7;lg.gain.value=mtof(m)*.012;lfo.connect(lg).connect(o.frequency);
+  f.type='bandpass';f.frequency.value=1800;f.Q.value=1.2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+d+.05);lfo.start(t);lfo.stop(t+d+.05)}
+function pluck(out,t,m,v=.08){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=mtof(m);env(g,t,.002,v,.16);o.connect(g).connect(out);o.start(t);o.stop(t+.2)}
+
+const _=null;
+const MEL=[76,79,81,79,76,74,72,74, 76,_,72,74,76,79,76,_, 81,84,81,79,76,79,81,_, 79,76,74,76,79,_,_,_,
+           76,79,81,79,76,74,72,74, 76,_,81,79,76,74,72,_, 81,84,86,84,81,79,76,79, 74,76,72,_,72,_,_,_];
+const ROOTS=[48,45,41,43,48,45,41,43];
+const CHORD={48:[60,64,67],45:[57,60,64],41:[57,60,65],43:[55,59,62]};
+const TURN_HOOK=[79,81,79,76,79,81,84,81, 86,84,81,79,81,_,_,_];
+function makeTrack(bpm,stepFn,steps){
+  const bus=()=>{if(!AC)return null;if(!tr.out){tr.out=AC.createGain();tr.out.connect(AC.destination)}return tr.out};
+  const tr={on:false,step:0,next:0,dur:60/bpm/4,out:null,timer:0,vol:1,
+    start(from0){if(!AC)return;const o=bus();o.gain.cancelScheduledValues(AC.currentTime);o.gain.setValueAtTime(tr.vol,AC.currentTime);if(from0)tr.step=0;tr.next=AC.currentTime+.06;if(!tr.on){tr.on=true;tr.timer=setInterval(tick,25)}},
+    stop(){if(!tr.on)return;tr.on=false;clearInterval(tr.timer);if(tr.out){const n=AC.currentTime;tr.out.gain.cancelScheduledValues(n);tr.out.gain.setValueAtTime(tr.out.gain.value,n);tr.out.gain.linearRampToValueAtTime(0,n+.08)}},
+    setVol(v){tr.vol=v;if(tr.out&&tr.on){tr.out.gain.cancelScheduledValues(AC.currentTime);tr.out.gain.linearRampToValueAtTime(v,AC.currentTime+.15)}}};
+  function tick(){while(tr.next<AC.currentTime+.15){stepFn(tr.out,tr.next,tr.step%steps,tr.dur);tr.step++;tr.next+=tr.dur}}
+  return tr;
+}
+// 16th-note step functions
+const synthTurn=makeTrack(126,(out,t,i,d)=>{
+  const bar=Math.floor(i/16),q=i%16,root=ROOTS[bar];
+  if(q%4===0)kickDrum(out,t);
+  if(q===4||q===12)clap(out,t);
+  if(q%4===2)hat(out,t,.16,.05); else if(q%2===1)hat(out,t,.06,.025);
+  if(q===3||q===11||q===14)block(out,t,q===14?1600:1250);
+  if(q%2===0)bass(out,t,root+((q/2)%2?12:0),d*1.8);
+  if(q===2||q===6||q===10||q===14)for(const n of CHORD[root])pluck(out,t,n,.035);
+  const e=bar*8+(q>>1); if(q%2===0&&MEL[e]!=null){let L=1;while(e+L<bar*8+8&&MEL[e+L]===null&&L<3)L++;organ(out,t,MEL[e],d*2*L*.95)}
+},128);
+// 廟會 / 北管鑼鼓陣: 大鼓, 小鑼, 鈸, 大鑼 and two 嗩吶 on a festive pentatonic tune
+function bigDrum(out,t,v=.9){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);env(g,t,.002,v,.35);o.connect(g).connect(out);o.start(t);o.stop(t+.45);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),h=AC.createGain();s.buffer=nbuf();f.type='lowpass';f.frequency.value=600;env(h,t,.001,v*.35,.06);s.connect(f).connect(h).connect(out);s.start(t);s.stop(t+.1)}
+function smallGong(out,t){ // 小鑼「噹」: bright, pitch slides up a little
+  const g=AC.createGain();env(g,t,.002,.16,.5);g.connect(out);
+  for(const [f0,v] of [[1050,1],[2310,.35],[3480,.15]]){const o=AC.createOscillator(),gg=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*1.06,t+.25);gg.gain.value=v;o.connect(gg).connect(g);o.start(t);o.stop(t+.6)}}
+function cymbal(out,t,v=.3,d=.32){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf();s.loop=true;f.type='highpass';f.frequency.value=3500;env(g,t,.001,v,d);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+d+.05)}
+function bigGong(out,t){const g=AC.createGain();env(g,t,.01,.22,2.2);g.connect(out);
+  for(const [f0,v] of [[160,1],[221,.6],[307,.45],[452,.25]]){const o=AC.createOscillator(),gg=AC.createGain();o.frequency.setValueAtTime(f0*1.04,t);o.frequency.exponentialRampToValueAtTime(f0,t+.4);gg.gain.value=v;o.connect(gg).connect(g);o.start(t);o.stop(t+2.4)}}
+const TEMPLE=[74,76,74,71,69,71,74,_, 76,79,76,74,71,_,69,_, 67,69,71,74,76,74,71,69, 67,_,_,_,69,71,67,_,
+              79,81,79,76,74,76,79,_, 81,79,76,74,76,_,74,_, 71,74,76,79,76,74,71,69, 67,_,_,_,_,_,_,_];
+const synthBgm=makeTrack(132,(out,t,i,d)=>{
+  const bar=Math.floor(i/16),q=i%16;
+  if([0,2,4,6,7,10,12,13,14].includes(q))bigDrum(out,t,q%4===0?.95:.6);
+  if(q===2||q===6||q===10||q===14)smallGong(out,t);
+  if(q===4||q===12)cymbal(out,t,.32,.35); else if(q===8)cymbal(out,t,.22,.18); else if(q===15&&bar%2)cymbal(out,t,.18,.12);
+  if(q===0&&bar%2===0)bigGong(out,t);
+  const e=bar*8+(q>>1);
+  if(q%2===0&&TEMPLE[e]!=null){let L=1;while(e+L<bar*8+8&&TEMPLE[e+L]===null&&L<4)L++;
+    suona(out,t,TEMPLE[e],d*2*L*.95,.085); suona(out,t+.01,TEMPLE[e]-12,d*2*L*.95,.045)}
+},128);
+
+// background music: from the top when a round starts, keeps going through restarts, stops when you lose
+function bgmOn(fromTop){ensureAC();if(bgmP.buf){synthBgm.stop();if(fromTop||!bgmP.playing)bgmP.play(fromTop?0:undefined)}else{synthBgm.setVol(.55);if(!synthBgm.on)synthBgm.start(true)}}
+function musicStart(){clearTimeout(bgmTimer);turning=false;turnP.pause();synthTurn.stop();bgmP.setVol(1);
+  const fromTop=(state==='menu'||state==='over'); // a fresh round starts the song from the top; 重來 mid-game keeps it going
+  musicReady.then(()=>bgmOn(fromTop));}
+function musicStop(){clearTimeout(bgmTimer);bgmP.stop();turnP.pause();synthBgm.stop();synthTurn.stop();turning=false}
+function musicHit(){clearTimeout(bgmTimer);bgmP.pause();synthBgm.stop();
+  bgmTimer=setTimeout(()=>{if(state==='over'||state==='menu')return;if(bgmP.buf)bgmP.play();else synthBgm.start(false)},2000)}
+function musicTurn(){ // plays only while the nose is swinging round to the other direction
+  const c=Math.abs(Math.cos(head));
+  if(!turning&&c<.85&&Math.abs(vel)>.3){turning=true;bgmP.setVol(.25);synthBgm.setVol(.15);
+    if(turnP.buf)turnP.play(Math.max(0,+$('turnAt').value||0));else{synthTurn.setVol(.6);synthTurn.start(true)}}
+  else if(turning&&c>.96){turning=false;turnP.pause();synthTurn.stop();bgmP.setVol(1);synthBgm.setVol(.55)}
+}
+// title screen: sound is only allowed after the first tap/click/key, so start on that
+function menuMusic(){
+  const go=()=>{ensureAC();if(state==='over')return;musicReady.then(()=>{if(!bgmP.playing&&!synthBgm.on)bgmOn(true)});
+    for(const ev of ['pointerdown','click','touchend','keydown'])removeEventListener(ev,go,true)};
+  for(const ev of ['pointerdown','click','touchend','keydown'])addEventListener(ev,go,true);
+}
+
+// ---------- state ----------
+let riderObj=null,rescue=null,lastSteer=0,kick=null,curseCD=0;
+let player,playerS=-5,playerX=1.85,head=0,vel=0,hitCD=0,shake=0,lost=0;
+let state='load',timeLeft=GAME_TIME,elapsed=0,score=0,delivered=0,order=null,holdT=0,tNow=0,spawnT=4,msgT=0,blow=null,hardShown=false;
+const npcs=[],parked=[],cars=[];
+let best=0,total=0; try{best=+localStorage.getItem('changan_best')||0;total=+localStorage.getItem('changan_total')||0}catch(e){}
+const fwd=()=>Math.cos(head)>=0?1:-1;
+const setHTML=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
+const setTxt=(el,t)=>{if(el._t!==t){el.textContent=t;el._t=t}};
+
+function newOrder(){
+  let p,c;
+  do{p=SHOPS[Math.floor(Math.random()*SHOPS.length)];c=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)]}while(Math.abs(p.s-c.s)<60);
+  order={p,c,stage:'pick',start:elapsed}; setMarker(p,'pick'); drawMap();
+}
+function drawMap(){
+  const t=order[order.stage==='pick'?'p':'c'];
+  const pc=v=>((v-S_MIN)/(S_MAX-S_MIN)*100).toFixed(1)+'%';
+  $('map').innerHTML=CROSS.map(c=>`<i class="x" style="left:${pc((c[0]+c[1])/2)}"></i>`).join('')+
+   `<i style="left:${pc(t.s)};background:${order.stage==='pick'?'#ff6a1a':'#2fd27a'}"></i><i class="me" id="medot"></i>`;
+}
+function say(t,sub=''){const m=$('msg');m.innerHTML=t+(sub?`<small>${sub}</small>`:'');m.classList.add('on');msgT=1.8}
+function loseTime(sec){timeLeft=Math.max(0,timeLeft-sec);lost+=sec}
+function penalty(t){if(hitCD>0)return;hitCD=1.6;musicHit();loseTime(PEN);vel=-Math.sign(vel||1)*2;shake=.5;crash();say(t,`-${PEN} 秒`)}
+function honk(){if(state!=='play')return;horn();const dir=fwd();
+  for(const n of npcs){const d=(n.s-playerS)*dir;
+    if(n.type==='wrong'&&d>0&&d<35&&!n.dodge){n.dodge=true;say('叭——！','逆向的閃開了')}
+    if(n.type==='grandma'&&d>-2&&d<25){n.pause=1.4}}}
+
+// ---------- spawning ----------
+const YOUTH=[{shirt:0x111111,pants:0x3a4a6a,hair:0xd9b25a,tank:true,slippers:true,skin:0xb87a4c},{shirt:0x111111,pants:0x6a2a2a,hair:0x111111,tank:true,slippers:true,skin:0xa86c44},{shirt:0xffffff,pants:0x222222,hair:0xc0392b,tank:true,slippers:true,skin:0xc08050}];
+function spawn(){
+  const dir=fwd(), s0=playerS+dir*(32+Math.random()*14);
+  if(s0>S_MAX-6||s0<S_MIN+6)return;
+  // every kind of trouble has the same chance
+  const kinds=['89','grandma','wrong','kick','backout'].filter(k=>!npcs.some(n=>n.type===k&&k!=='grandma'&&k!=='wrong'));
+  const type=kinds[Math.floor(Math.random()*kinds.length)]; // every kind equally likely
+  if(type==='89'){ // 8+9 blocking the road
+    const g=new THREE.Group(), people=[], cx=Math.max(-3.2,Math.min(3.2,playerX));
+    for(let i=0;i<3;i++){const p=person(YOUTH[i]);p.position.set(cx+(i-1)*1.5+(Math.random()-.5)*.3,0,0);p.rotation.y=(dir>0?Math.PI:0)+(Math.random()-.5)*.6;g.add(p);people.push(p)}
+    const pole=cyl(.03,2.4,0x8a6a3a,.3,1.5,0),flag=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.7,0),new THREE.Vector3(.9,-.35,0)]),new THREE.MeshStandardMaterial({color:0xd81e1e,side:THREE.DoubleSide}));
+    flag.geometry.setIndex([0,1,2]);flag.geometry.computeVertexNormals();flag.position.set(.3,2.7,0);people[1].add(pole,flag);
+    g.position.copy(V(0,s0)); scene.add(g);
+    npcs.push({type:'89',g,people,s:s0,done:false,leave:0});
+    say('前方 8+9 攔車！','準備接受考驗'); thug('欸！停車！停車啦！');
+  } else if(type==='grandma'){ // grandma jaywalking
+    const from=Math.random()<.5?-1:1, p=person({shirt:0x8e44ad,pants:0x222222,hair:0xcfcfcf,bun:0xcfcfcf,skin:0xd2a07a});
+    p.userData.body.rotation.x=-.35; p.add(box(.5,.5,.35,0x2c6fbb,0,.55,-.55));
+    p.position.copy(V(from*6.2,s0)); p.rotation.y=from>0?Math.PI/2:-Math.PI/2; scene.add(p);
+    npcs.push({type:'grandma',g:p,s:s0,x:from*6.2,dir:-from,spd:.75+Math.random()*.3,pause:0});
+    say('阿婆過馬路！','她不走斑馬線');
+  } else if(type==='wrong'){ // wrong-way rider coming at you in your lane
+    const m=-dir, x=Math.max(-4.3,Math.min(4.3,playerX)), g=scooter(0xd0d0d0,{shirt:0xe74c3c,pants:0x222222,helmet:0xf1c40f,skin:0xc68a5a});
+    const s=s0+dir*12; g.position.copy(V(x,s)); g.rotation.y=m>0?0:Math.PI; scene.add(g);
+    npcs.push({type:'wrong',g,s,x,m,spd:8+Math.random()*3,dodge:false});
+    say('逆向來車！','按喇叭讓他閃開');
+  } else if(type==='backout'){ // a parked scooter backs out into the road to leave
+    const side=Math.random()<.5?-1:1, base=playerS+dir*(20+Math.random()*8);
+    let bs=base,bestGap=0;
+    for(let t=base-4;t<=base+4;t+=.5){let g=99;for(const p of parked)if(Math.sign(p.x)===side)g=Math.min(g,Math.abs(p.s-t));if(g>bestGap){bestGap=g;bs=t}}
+    const two=Math.random()<.5;
+    const g=scooter([0xf2f2f2,0x9b1c1c,0x1d3b6e,0x2b2b2b][Math.floor(Math.random()*4)],{shirt:two?0x2e86de:0x27ae60,pants:0x333333,helmet:0xffffff,skin:0xc68a5a});
+    if(two){const p=person({shirt:0xe84393,pants:0x222222,skin:0xd2a07a,hair:0x3a2a1a});p.position.set(0,.45,.68);seat(p);p.userData.body.add(ball(.19,0xff9ff3,0,.8,0));g.add(p)}
+    const x=side*4.5; g.position.copy(V(x,bs)); g.rotation.y=side>0?-Math.PI/2:Math.PI/2; scene.add(g);
+    npcs.push({type:'backout',g,x,s:bs,side,two,st:'wait',t:0,said:0,bubble:null});
+  } else { // 8+9 kid: waits on the sidewalk, sprints out and kicks your scooter
+    const side=Math.random()<.5?-1:1, ks=playerS+dir*(22+Math.random()*8);
+    const p=person({shirt:0x111111,pants:0x1e1e1e,hair:0xe0e0e0,tank:true,slippers:true,skin:0xb07448});
+    p.scale.setScalar(.92); p.userData.body.add(box(.32,.08,.32,0xd81e1e,0,.95,0),box(.32,.03,.2,0xd81e1e,0,.92,-.2)); // red cap
+    p.position.copy(V(side*6,ks)); p.rotation.y=side>0?Math.PI/2:-Math.PI/2; scene.add(p);
+    npcs.push({type:'kick',g:p,x:side*6,s:ks,side,st:'wait'});
+  }
+}
+function curse(){
+  if(state!=='play'||curseCD>0)return; curseCD=.8;
+  tone(150,.18,'sawtooth',.12);tone(110,.25,'sawtooth',.12,.12);
+  let scared=false;
+  for(const n of npcs) if(n.type==='kick'&&(n.st==='run'||n.st==='wait')&&Math.hypot(n.x-playerX,n.s-playerS)<16){n.st='flee';scared=true}
+  say(scared?'靠北喔！衝三小！':'#@%&！',scared?'89 小弟被你罵跑了':'');
+  speak(scared?'靠北喔！衝三小！':'靠北！',{pitch:1.05,rate:1.25});
+  if(scared)setTimeout(()=>thug('好啦好啦，兇屁喔！'),1300);
+}
+
+// ---------- collisions ----------
+function circleBox(px,ps,r,bx,bs,hw,hl){const dx=Math.max(Math.abs(px-bx)-hw,0),ds=Math.max(Math.abs(ps-bs)-hl,0);return dx*dx+ds*ds<r*r}
+function collide(){
+  const r=.55;
+  for(const p of parked) if(Math.abs(p.s-playerS)<3&&circleBox(playerX,playerS,r,p.x,p.s,.95,.35)) return penalty('撞到路邊機車');
+  for(const c of cars) if(Math.abs(c.s-playerS)<5&&circleBox(playerX,playerS,r,c.x,c.s,.9,2.1)) return penalty('撞到臨停車');
+  for(const n of npcs){
+    if(n.type==='89'&&!n.done&&Math.abs(n.s-playerS)<5) return startBattle(n);
+    if(n.type==='grandma'&&!n.fallen&&!n.safe&&Math.hypot(n.x-playerX,n.s-playerS)<r+.45) return startRescue(n);
+    if(n.type==='wrong'&&Math.hypot(n.x-playerX,n.s-playerS)<r+.6) return penalty('跟逆向三寶對撞！');
+    if(n.type==='backout'&&n.st!=='wait'&&Math.hypot(n.x-playerX,n.s-playerS)<r+.75) return penalty('被倒車的機車卡到！');
+  }
+}
+
+// ---------- 8+9 battle ----------
+function px(ctx,c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function drawFoe(){
+  const x=$('foeSpr').getContext('2d');x.clearRect(0,0,40,56);
+  px(x,'#8a6a3a',31,2,1,26);px(x,'#d81e1e',32,2,7,5);px(x,'#d81e1e',32,7,4,3);       // flag
+  px(x,'#d9b25a',13,3,14,5);px(x,'#c49a40',12,6,2,4);px(x,'#c49a40',26,6,2,4);     // bleached hair
+  px(x,'#b87a4c',14,7,12,11);px(x,'#000',16,11,3,2);px(x,'#000',21,11,3,2);         // face + sunglasses
+  px(x,'#222',19,11,2,1);px(x,'#7a3a2a',17,15,6,1);
+  px(x,'#b87a4c',17,18,6,2);
+  px(x,'#111',12,20,16,13);px(x,'#ffd23f',16,20,8,1);px(x,'#ffd23f',19,21,2,3);   // tank top + gold chain
+  px(x,'#b87a4c',8,20,4,11);px(x,'#b87a4c',28,12,4,9);px(x,'#b87a4c',30,9,3,4);   // arms (one holds flag)
+  px(x,'#2a6a3a',9,23,2,5);                                                       // tattoo
+  px(x,'#3a4a6a',12,33,16,9);px(x,'#2d3a55',19,36,2,6);                           // shorts
+  px(x,'#b87a4c',13,42,5,10);px(x,'#b87a4c',22,42,5,10);
+  px(x,'#2a63d9',11,52,8,3);px(x,'#2a63d9',21,52,8,3);px(x,'#fff',13,52,4,1);px(x,'#fff',23,52,4,1); // blue-white slippers
+}
+function drawMe(){
+  const x=$('meSpr').getContext('2d');x.clearRect(0,0,40,44);
+  px(x,'#13a37e',9,10,22,14);px(x,'#fff',9,12,22,2);px(x,'#fff',13,17,14,4);       // thermal box
+  px(x,'#151515',13,0,14,4);px(x,'#151515',12,3,16,5);px(x,'#c9a24a',15,0,8,1);     // 飛機頭 from behind
+  px(x,'#8a5a3a',12,7,2,3);px(x,'#8a5a3a',26,7,2,3);px(x,'#b8784a',14,7,12,3);       // faded sides + neck
+  px(x,'#ffd23f',14,9,12,1);                                                       // gold chain
+  px(x,'#111',11,22,18,9);                                                         // black tank top
+  px(x,'#1f4d52',6,22,5,9);px(x,'#1f4d52',29,22,5,9);px(x,'#c0282a',7,24,2,2);px(x,'#e8dcc0',30,25,3,2);px(x,'#c0282a',31,28,2,2);px(x,'#e8dcc0',8,27,2,1);px(x,'#1f4d52',11,21,4,2);px(x,'#1f4d52',25,21,4,2);px(x,'#ffd23f',6,29,5,1); // bare arms, tattoo, bracelet
+  px(x,'#2b2b2b',3,30,34,2);                                                       // handlebar
+  px(x,'#2a6bd9',8,31,24,9);px(x,'#1a4aa9',8,38,24,2);px(x,'#111',15,39,10,5);
+}
+let battle=null;
+function startBattle(n){
+  if(battle)return;
+  n.done=true; state='battle'; clearKeys(); vel=0;
+  battle={n,q:null,wrong:0};
+  $('bflash').classList.remove('go');void $('bflash').offsetWidth;$('bflash').classList.add('go');
+  battleJingle();
+  setTimeout(()=>{
+    $('battle').hidden=false; $('foehp').style.setProperty('--hp','100%'); $('foehp').className='';
+    updMeHP(); drawFoe(); drawMe();
+    btext('野生的 <em>8+9</em> 跳出來了！',[]);
+    thug('喂！你給我停下來！');
+    setTimeout(()=>{btext('8+9：「<em>林北還是有文化的！</em>」',[]);thug('林北還是有文化的啦！');setTimeout(askQ,1700)},1300);
+  },500);
+}
+function updMeHP(){const p=Math.max(0,timeLeft/GAME_TIME*100);const i=$('mehp');i.style.setProperty('--hp',p+'%');i.className=p<25?'low':p<50?'mid':''}
+function btext(h,opts){$('btext').innerHTML=h;const o=$('bopts');o.innerHTML='';
+  opts.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(i,b);o.appendChild(b)});
+  if(opts.length)o.firstChild.focus({preventScroll:true})}
+let lastQ=-1;
+function askQ(){
+  let qi;do{qi=Math.floor(Math.random()*QUIZ.length)}while(qi===lastQ);lastQ=qi;
+  const q=QUIZ[qi], order=[0,1,2,3].sort(()=>Math.random()-.5);
+  battle.q={text:q[0],opts:order.map(i=>q[1][i]),right:order.indexOf(0)};
+  btext(`8+9：「${q[0]}」`,battle.q.opts); thug(q[0]);
+  // keeps trash-talking while you think
+  clearInterval(battle.nag); battle.nagI=0;
+  const me=battle, id=setInterval(()=>{if(battle!==me||!me.q){clearInterval(id);return}
+    const t=NAG[(battle.nagI++ + Math.floor(Math.random()*NAG.length))%NAG.length];
+    $('btext').innerHTML=`8+9：「<em>${t}</em>」<br>${me.q.text}`; thug(t);},4500); battle.nag=id;
+}
+const NAG=['快點啦，傻B！','要想多久啦？','你超爛欸！','林北等到睡著了啦！','不會就說不會啦，遜咖！','是在考聯考喔？快啦！','你腦袋裝豆花喔？','手腳那麼慢，送什麼外送啦！'];
+function answer(i,b){
+  if(!battle||!battle.q)return;
+  const q=battle.q;
+  if(i===q.right){
+    for(const x of $('bopts').children)x.disabled=true; b.classList.add('good'); ding();
+    $('foehp').style.setProperty('--hp','0%'); $('foehp').className='low';
+    clearInterval(battle.nag); battle.q=null;
+    setTimeout(()=>{btext('8+9：「……算你有讀書，<em>過啦！</em>」',[]);thug('算你有讀書啦，過啦過啦！')},500);
+    setTimeout(endBattle,2000);
+  }else{
+    b.classList.add('bad'); b.disabled=true; wrongSnd(); loseTime(PEN); battle.wrong++; updMeHP();
+    $('bme').classList.remove('shake');void $('bme').offsetWidth;$('bme').classList.add('shake');
+    $('bpen').classList.add('on');setTimeout(()=>$('bpen').classList.remove('on'),700);
+    if(timeLeft<=0){setTimeout(()=>{$('battle').hidden=true;battle=null;end('time')},900);return}
+    clearInterval(battle.nag);
+    const T=['讀書讀假的喔？','傻B喔，這也不會？','你超爛欸！','林北國中畢業都會欸！','笑死，遜到爆！','你是在亂按喔？'];
+    const taunts=[T[Math.floor(Math.random()*T.length)]];battle.wrong=1;
+    for(const x of $('bopts').children)x.disabled=true; battle.q=null;
+    btext(`答錯了！8+9：「${taunts[Math.min(battle.wrong-1,3)]}換一題！」`,[]); thug('哈！'+taunts[Math.min(battle.wrong-1,3)]+'換一題啦！');
+    setTimeout(()=>{if(battle)askQ()},1400);
+  }
+}
+function endBattle(){
+  const n=battle.n; battle=null; $('battle').hidden=true;
+  n.leave=1; state='play'; say('8+9 讓路了！','繼續送貨');
+}
+
+function kickPlayer(n){
+  if(state!=='play')return;
+  state='kicked'; clearKeys(); crash(); musicHit(); shake=.6; loseTime(PEN);
+  kick={t:0,tilt:0,side:n.x<playerX?-1:1};
+  say('被 89 小弟踹倒了！',`-${PEN} 秒　下次記得罵他`); thug('哈哈哈！好爽！');
+}
+// ---------- hit grandma: get off, help her up, get back on (5 s) ----------
+const RESCUE_T=5;
+function standPose(p){const u=p.userData;u.legL.rotation.set(0,0,0);u.legR.rotation.set(0,0,0);u.armL.rotation.set(0,0,0);u.armR.rotation.set(0,0,0);u.body.rotation.set(0,0,0)}
+function startRescue(n){
+  if(state!=='play')return;
+  state='rescue'; clearKeys(); vel=0; crash(); musicHit(); shake=.4; lost+=RESCUE_T;
+  n.fallen=true; n.pause=99;
+  const dir=fwd(), side=playerX>0?-1:1;
+  rescue={n,t:0,side,
+    bikeSpot:V(playerX+Math.cos(head)*.75*side,playerS+Math.sin(head)*.75*side), // beside the scooter
+    gm:V(n.x-.55*side*0,n.s-.7*dir),rz:n.g.rotation.z,mounted:true};
+  say('撞到阿婆了！！','下車扶阿婆起來');
+}
+function walkTo(p,target,dt,spd=2.2){
+  const d=target.clone().sub(p.position);d.y=0;const L=d.length();
+  if(L>.05){p.position.addScaledVector(d,Math.min(1,spd*dt/L));p.rotation.set(0,Math.atan2(-d.x,-d.z),0);
+    p.userData.legL.rotation.x=Math.sin(tNow*10)*.6;p.userData.legR.rotation.x=-Math.sin(tNow*10)*.6;p.userData.armL.rotation.x=-Math.sin(tNow*10)*.4;p.userData.armR.rotation.x=Math.sin(tNow*10)*.4;return false}
+  p.userData.legL.rotation.x=p.userData.legR.rotation.x=0;return true;
+}
+function updateRescue(dt){
+  const r=rescue,n=r.n,g=n.g,t=(r.t+=dt),rd=riderObj;
+  const fallDir=r.side;
+  if(t<.6){const f=t/.6;g.rotation.z=fallDir*1.45*f;g.position.y=.12*f}            // grandma falls over
+  if(t>=.6&&r.mounted){r.mounted=false;scene.attach(rd);standPose(rd);rd.position.copy(r.bikeSpot);rd.position.y=0}
+  if(t>=.6&&t<1.9){walkTo(rd,V(n.x,n.s-.8*fwd()),dt);if(t>1.2&&t<1.4)say('阿婆妳還好嗎？','')}
+  if(t>=1.9&&t<3.7){                                                               // crouch & lift her up
+    const look=V(n.x,n.s).sub(rd.position);rd.rotation.set(0,Math.atan2(-look.x,-look.z),0);
+    const k=Math.min(1,(t-1.9)/.4);rd.userData.body.rotation.x=-.6*k;rd.userData.armL.rotation.x=rd.userData.armR.rotation.x=1.2*k;
+    rd.userData.legL.rotation.x=rd.userData.legR.rotation.x=0;
+    if(t>2.5){const f=Math.min(1,(t-2.5)/1.0);g.rotation.z=fallDir*1.45*(1-f);g.position.y=.12*(1-f);rd.userData.body.rotation.x=-.6*(1-f)}
+    if(t>2.6&&t<2.8)say('慢慢來，我扶妳','');
+  }
+  if(t>=3.7&&t<4.6){standPose(rd);walkTo(rd,r.bikeSpot,dt,2.6)}
+  if(t>=4.6){rescueDone();say('上車，繼續送貨！','-5 秒')}
+}
+function rescueDone(silent){
+  const r=rescue;if(!r)return;rescue=null;
+  const n=r.n;n.g.rotation.z=r.rz;n.g.position.y=0;n.pause=1;n.fallen=false;n.spd*=.8;n.safe=true;
+  if(riderObj.parent!==player){player.attach(riderObj)}
+  riderObj.position.set(0,.35,.25);riderObj.rotation.set(0,0,0);standPose(riderObj);seat(riderObj);
+  if(!silent){state='play';hitCD=2.5}
+}
+
+// ---------- water jet blows you away ----------
+function blowUp(){
+  if(state!=='play')return;
+  state='blown'; clearKeys(); blow={t:0,vy:11,vx:(Math.random()-.5)*4};
+  crash(); whoosh(); say('被水溝蓋水柱噴飛了！！','');
+}
+
+// ---------- loop ----------
+const clock=new THREE.Clock();
+function update(dt){
+  tNow+=dt;
+  const hard=state!=='menu'&&state!=='load'&&timeLeft<=HARD_LEFT;
+  if(state==='play'){
+    // riding: free heading, so you can make a U-turn into the other lane
+    const acc=key.gas?6.5:0, br=key.brake?(vel>0.2?14:4):0;
+    vel+=(acc-br-(vel>0?.6+.02*vel*vel:(vel<0?-.6:0)))*dt;
+    if(!key.gas&&!key.brake&&Math.abs(vel)<.3)vel=0;
+    vel=Math.max(-3,Math.min(15,vel));
+    const steer=Math.max(-1,Math.min(1,(key.left?1:0)-(key.right?1:0)-touchSteer)), av=Math.abs(vel); lastSteer=steer;
+    const rate=2.6*Math.min(1,av/1.8)*(1-Math.min(.55,av/27));
+    head+=steer*rate*dt*Math.sign(vel||1);
+    if(head>Math.PI)head-=2*Math.PI; if(head<-Math.PI)head+=2*Math.PI;
+    playerX+=-Math.sin(head)*vel*dt; playerS+=Math.cos(head)*vel*dt;
+    if(Math.abs(playerX)>CURB){playerX=Math.sign(playerX)*CURB;vel*=1-Math.min(1,dt*4)}
+    if(playerS<S_MIN){playerS=S_MIN;vel*=.3} if(playerS>S_MAX){playerS=S_MAX;vel*=.3}
+    hitCD=Math.max(0,hitCD-dt); curseCD=Math.max(0,curseCD-dt); musicTurn();
+    timeLeft-=dt; elapsed+=dt;
+    if(hard&&!hardShown){hardShown=true;say('三寶大暴走！','難度上升，干擾變多');spawnT=Math.min(spawnT,1.5)}
+    if(timeLeft<=0){timeLeft=0;end('time')}
+    collide();
+    spawnT-=dt;
+    // before 140 s left: every ~4 s there's a 35% chance of trouble; after that: something every 3-4 s
+    if(spawnT<=0&&av>(hard?1:3)&&npcs.length<(hard?5:3)){if(hard||Math.random()<EASY_CHANCE)spawn();spawnT=hard?3+Math.random():4}
+    // delivery
+    const t=order[order.stage==='pick'?'p':'c'];
+    const near=Math.abs(t.s-playerS)<6&&t.side*playerX>.3&&av<3.5;   // stop (or nearly) on the shop's side of the road
+    holdT=near?holdT+dt:0; $('ring').classList.toggle('on',near); $('ring').style.setProperty('--p',Math.min(100,holdT/.5*100)+'%');
+    if(holdT>.5){holdT=0;ding();
+      if(order.stage==='pick'){order.stage='drop';setMarker(order.c,'drop');drawMap();say('取到餐了！',`送到 ${order.c.n}`)}
+      else{delivered++;total++;try{localStorage.setItem('changan_total',total)}catch(e){}const tip=Math.max(0,Math.round(40-(elapsed-order.start)));score+=100+tip;say('送達！',`+${100+tip} 分`);newOrder()}}
+    const dist=Math.round((t.s-playerS)*fwd()), side=(t.side*fwd()<0)?'左':'右';
+    $('order').className=order.stage==='pick'?'':'drop';
+    setHTML($('order'),`<div class="step">第 ${delivered+1} 單 ‧ ${order.stage==='pick'?'① 取餐':'② 送餐'}</div><div class="what">${order.stage==='pick'?'到 '+t.n+' 取餐':'送到 '+t.n}</div><div class="dist">${Math.abs(dist)<5?'就在這裡，靠'+side+'停車':(dist>0?'前方 '+dist+' 公尺 ‧ 在'+side+'邊':'走過頭了！迴轉往回 '+(-dist)+' 公尺')}</div>`);
+  } else if(state==='kicked'){
+    timeLeft-=dt; elapsed+=dt; kick.t+=dt; vel=0;
+    const t=kick.t; kick.tilt=kick.side*(t<.35?1.4*t/.35:t<1.5?1.4:Math.max(0,1.4*(1-(t-1.5)/.6)));
+    if(timeLeft<=0){timeLeft=0;kick=null;end('time')}
+    else if(t>2.1){kick=null;state='play';hitCD=2;say('爬起來繼續送！','')}
+  } else if(state==='rescue'){
+    timeLeft-=dt; elapsed+=dt; if(timeLeft<=0){timeLeft=0;rescueDone(true);end('time')} else updateRescue(dt);
+  } else if(state==='blown'){
+    blow.t+=dt; blow.vy-=12*dt;
+    player.position.y=Math.max(0,player.position.y+blow.vy*dt); playerX+=blow.vx*dt;
+    player.rotation.x+=dt*7; player.rotation.z+=dt*4;
+    if(blow.t>1.8){blow=null;end('blown')}
+  } else if(state!=='battle'){ vel*=1-Math.min(1,dt*3) }
+  // HUD
+  if(state!=='menu'&&state!=='load'&&state!=='over'){
+    const md=$('medot'); if(md) md.style.left=((playerS-S_MIN)/(S_MAX-S_MIN)*100).toFixed(1)+'%';
+    setHTML($('time'),`時間 <b>${Math.ceil(timeLeft)}</b>`); $('time').classList.toggle('low',timeLeft<20); $('time').classList.toggle('hard',hard);
+    setTxt($('dels'),String(delivered)); setTxt($('tot'),'累計 '+total); setTxt($('pts'),String(score));
+  }
+  // npcs
+  for(let i=npcs.length-1;i>=0;i--){const n=npcs[i];let gone=false;
+    if(n.type==='89'){
+      n.people.forEach((p,k)=>{p.userData.armR.rotation.x=-2.4+Math.sin(tNow*6+k)*.5;p.userData.armL.rotation.z=Math.sin(tNow*3+k)*.2});
+      if(n.leave){n.people.forEach((p,k)=>{const side=k===0?-1:k===2?1:(p.position.x<0?-1:1);p.position.x+=side*dt*2.2;p.rotation.y=side*Math.PI/2;p.userData.legL.rotation.x=Math.sin(tNow*8)*.5;p.userData.legR.rotation.x=-Math.sin(tNow*8)*.5});
+        if(n.people.every(p=>Math.abs(p.position.x)>7))gone=true}
+    }else if(n.type==='grandma'){
+      if(state!=='battle'&&!n.fallen){if(n.pause>0)n.pause-=dt;else{n.x+=n.dir*n.spd*dt;n.g.userData.legL.rotation.x=Math.sin(tNow*5)*.35;n.g.userData.legR.rotation.x=-Math.sin(tNow*5)*.35}}
+      n.g.position.copy(V(n.x,n.s)); if(Math.abs(n.x)>6.4&&Math.sign(n.x)===n.dir)gone=true;
+    }else if(n.type==='backout'){
+      if(state!=='battle'){
+        if(n.st==='wait'){const d=(n.s-playerS)*fwd();if(state==='play'&&d>0&&d<14){n.st='back';n.t=0;say('路邊機車倒車出來！',n.two?'騎士一直叫後座 go back':'小心被卡到');
+          if(n.two){n.bubble=label('Go back! Go back!','#333');n.bubble.scale.set(3.6,.9,1);n.bubble.position.y=2.6;n.g.add(n.bubble);speak('Go back! Go back! Go back!',{lang:'en',pitch:1,rate:1.15})}}}
+        else if(n.st==='back'){n.t+=dt;n.x-=n.side*1.1*dt;n.g.position.y=Math.abs(Math.sin(tNow*9))*.015;
+          if(n.two&&n.t>1.6&&n.said<1){n.said=1;speak('Go back, go back!',{lang:'en',pitch:1,rate:1.2,queue:true})}
+          if(Math.abs(n.x)<2.4){n.st='turn';n.t=0}}
+        else if(n.st==='turn'){n.t+=dt;const m=n.side>0?1:-1,goal=m>0?0:Math.PI,from=n.side>0?-Math.PI/2:Math.PI/2,k=Math.min(1,n.t/.8);
+          n.g.rotation.y=from+(goal-from)*k;n.s+=m*2*k*dt;n.x+=(2.6*m-n.x)*dt*1.5;if(k>=1){n.st='go';if(n.bubble){n.g.remove(n.bubble);n.bubble=null}}}
+        else{const m=n.side>0?1:-1;n.s+=m*7*dt;n.x+=(2.6*m-n.x)*dt*2}
+        n.g.position.x=n.x;n.g.position.z=-n.s;
+      }
+    }else if(n.type==='kick'){
+      if(state==='battle'){}
+      else if(n.st==='wait'){const d=(n.s-playerS)*fwd();if(state==='play'&&d>0&&d<15){n.st='run';thug('看三小！林北踹你喔！');say('89 小弟衝出來了！',matchMedia('(hover:hover) and (pointer:fine)').matches?'快按 Q 罵他！':'快按「罵」！')}}
+      else if(n.st==='run'){
+        const tx=playerX-n.x,ts=playerS-n.s,L=Math.hypot(tx,ts);
+        n.x+=tx/L*7.5*dt;n.s+=ts/L*7.5*dt;n.g.rotation.y=Math.atan2(-tx,ts);
+        n.g.userData.legL.rotation.x=Math.sin(tNow*16)*.9;n.g.userData.legR.rotation.x=-Math.sin(tNow*16)*.9;
+        if(state==='play'&&L<.85){n.st='flee';kickPlayer(n)}
+        if((n.s-playerS)*fwd()<-7)n.st='flee';
+      }else{ // run back to the sidewalk and away
+        const ax=n.side*8-n.x;n.x+=Math.sign(ax)*6*dt;n.s-=fwd()*4*dt;n.g.rotation.y=Math.atan2(-Math.sign(ax)*6,-fwd()*4);
+        n.g.userData.legL.rotation.x=Math.sin(tNow*16)*.9;n.g.userData.legR.rotation.x=-Math.sin(tNow*16)*.9;
+        if(Math.abs(n.x)>7.6)gone=true;
+      }
+      n.g.position.copy(V(n.x,n.s));
+    }else if(state!=='battle'){
+      n.s+=n.m*n.spd*dt; const lane=2.6*n.m; // the lane he should be in
+      if(n.dodge)n.x+=(lane-n.x)*Math.min(1,dt*2.5); else n.x+=Math.sin(tNow*2+n.s)*.4*dt;
+      n.g.position.copy(V(n.x,n.s));
+      if((n.s-playerS)*n.m>25)gone=true;
+    }
+    if(Math.abs(n.s-playerS)>90)gone=true;
+    if(gone){scene.remove(n.g);npcs.splice(i,1)}
+  }
+  if(state!=='battle')updateCovers(dt,hard);
+  const blink=.5+.5*Math.sin(tNow*5); for(const c of cars)c.g.userData.hm.emissiveIntensity=blink*1.5;
+  // player & camera
+  if(state==='kicked'){player.position.copy(V(playerX,playerS));player.rotation.set(0,head,kick?kick.tilt:0)}
+  else if(state!=='blown'){player.position.copy(V(playerX,playerS)); player.rotation.set(0,head,-(state==='play'?lastSteer:0)*Math.min(.25,Math.abs(vel)/40))}
+  else player.position.x=playerX;
+  const back=new THREE.Vector3(Math.sin(head)*6.5,3.3,Math.cos(head)*6.5);
+  const base=V(playerX,playerS);
+  cam.position.lerp(base.clone().add(back),Math.min(1,dt*4));
+  if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}
+  cam.lookAt(state==='blown'?player.position:base.clone().add(new THREE.Vector3(-Math.sin(head)*8,1.3,-Math.cos(head)*8)));
+  placeSun(base);
+  marker.rotation.y+=dt; arrow.position.y=6+Math.sin(tNow*3)*.4;
+  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('on')}
+  setHTML($('speed'),`${Math.round(Math.abs(vel)*3.6)}<small> km/h</small>`);
+}
+function loop(){const dt=Math.min(.05,clock.getDelta());if(player)update(dt);R.render(scene,cam);requestAnimationFrame(loop)}
+
+function begin(){
+  if(!player)return;
+  if(state==='menu'||state==='over'){const n=$('pname').value.trim();
+    if(!n){$('pname').parentElement.classList.add('bad');$('pname').focus();if(state==='over'){$('over').hidden=true;$('start').hidden=false}return}
+    playerName=n;try{localStorage.setItem('changan_name',n)}catch(e){}$('pname').parentElement.classList.remove('bad');
+    sb('plays',{name:n})}
+  musicStart();
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch(e){}
+  speak(' ',{vol:0}); // unlocks speech on phones (needs a tap)
+  for(const n of npcs)scene.remove(n.g); npcs.length=0;
+  for(const c of covers){c.st='idle';c.t=0;c.jet.visible=false;c.h=0;c.wet.material.opacity=0}
+  if(rescue)rescueDone(true);
+  battle=null;$('battle').hidden=true;blow=null;kick=null;clearKeys();
+  playerS=-5;playerX=1.85;head=0;vel=0;timeLeft=GAME_TIME;elapsed=0;score=0;delivered=0;lost=0;spawnT=2.5;hardShown=true;hitCD=0;
+  player.rotation.set(0,0,0);player.position.y=0;
+  newOrder(); state='play';
+  for(const id of ['start','over'])$(id).hidden=true; $('hud').hidden=false;$('pad').hidden=false;$('speed').hidden=false;
+  say('出發！',`先到 ${order.p.n} 取餐`);
+}
+function end(why){
+  if(state==='over')return;
+  musicStop();
+  state='over'; clearKeys();
+  const pts=score; if(pts>best){best=pts;try{localStorage.setItem('changan_best',best)}catch(e){}}
+  $('sDel').textContent=delivered;$('sTot').textContent='累計送達 '+total+' 單';$('sPts').textContent=pts;$('sHit').textContent=Math.round(lost);$('sBest').textContent=best;
+  if(why==='blown'){$('overtitle').textContent='被水柱噴走了！';$('overmsg').textContent='水溝蓋開始抖動、冒水的時候，就要趕快閃開。'}
+  else{$('overtitle').textContent=delivered>=5?'長安街外送王！':delivered>=2?'收工！':'今天不太順…';
+    $('overmsg').textContent=lost?`今天總共被扣了 ${Math.round(lost)} 秒，下一輪記得按喇叭、提早減速。`:'一路平安，零事故！'}
+  $('over').hidden=false; $('ring').classList.remove('on');
+  const mine={name:playerName,score:pts,delivered};
+  $('lbOver').innerHTML='<h3>全服排行榜</h3><div class="note">上傳成績中…</div>';
+  sb('scores',mine).then(ok=>showBoard($('lbOver'),ok?mine:null,ok?'':'這局成績沒有上傳成功（可能沒網路）'));
+}
+// ---------- online leaderboard (Supabase) ----------
+const SB_URL='https://bswfeinamithydsszqde.supabase.co', SB_KEY='sb_publishable_jvk70zaj76yxwyxdzE2uhw_axxYYK8m';
+let playerName='';
+try{$('pname').value=localStorage.getItem('changan_name')||''}catch(e){}
+$('pname').addEventListener('input',()=>$('pname').parentElement.classList.remove('bad'));
+$('pname').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')begin()});
+function sb(table,row){
+  return fetch(`${SB_URL}/rest/v1/${table}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})
+    .then(r=>r.ok).catch(()=>false);
+}
+function topScores(n=10){
+  return fetch(`${SB_URL}/rest/v1/scores?select=name,score,delivered,created_at&order=score.desc,created_at.asc&limit=${n}`,{headers:{apikey:SB_KEY}})
+    .then(r=>r.ok?r.json():[]).catch(()=>[]);
+}
+async function showBoard(el,mine,note,n=10){
+  const rows=await topScores(n);
+  el.innerHTML='';
+  const h=document.createElement('h3');h.textContent=mine?'全服排行榜':'全服排行榜 前 '+n+' 名';el.appendChild(h);
+  if(!rows.length){const p=document.createElement('div');p.className='note';p.textContent=note||'還沒有人上榜，快來搶第一！';el.appendChild(p);return}
+  const ol=document.createElement('ol');let marked=false;
+  rows.forEach((r,i)=>{const li=document.createElement('li');
+    if(mine&&!marked&&r.name===mine.name&&r.score===mine.score&&r.delivered===mine.delivered){li.className='me';marked=true}
+    for(const [c,t] of [['rk',i+1],['nm',r.name],['pt',r.score+' 分'],['dv',r.delivered+' 單']]){const sp=document.createElement('span');sp.className=c;sp.textContent=t;li.appendChild(sp)}
+    ol.appendChild(li)});
+  el.appendChild(ol);
+  if(mine&&!marked){const p=document.createElement('div');p.className='note';p.textContent=`${mine.name} 這局 ${mine.score} 分，還沒擠進前 ${n} 名，再接再厲！`;el.appendChild(p)}
+  if(note){const p=document.createElement('div');p.className='note';p.textContent=note;el.appendChild(p)}
+}
+showBoard($('lbStart'),null,'',5);
+$('gobtn').onclick=begin; $('againbtn').onclick=begin; $('restart').onclick=e=>{e.currentTarget.blur();if(state!=='battle')begin()};
+window.claude?.hot?.snapshot?.(()=>({best}));
+
+// ---------- load street ----------
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('changan.glb',g=>{
+  const root=g.scene;
+  root.traverse(o=>{if(!o.isMesh)return;
+    const nm=o.name+' '+(o.parent?.name||''), road=nm.includes('道路'), big=road||nm.includes('長安街')||nm.includes('招牌');
+    // big street meshes don't cast shadows: their shadows popped in and out at the shadow box edge
+    o.castShadow=!big; o.receiveShadow=true;
+    for(const m of [].concat(o.material)){
+      if(m.name.startsWith('磁磚_'))tileify(m);
+      if(m.name==='店面玻璃'){m.transparent=true;m.opacity=.25;m.depthWrite=false}
+      // lift road paint off the asphalt and sink the ground plane: they were fighting for the same pixels
+      if(road&&/線/.test(m.name))o.position.y+=.03;
+      if(road&&m.name==='地面灰')o.position.y-=.06;
+    }});
+  player=root.getObjectByName('玩家機車');
+  scene.add(root);
+  const rider=courier(); rider.position.set(0,.35,.25);seat(rider); player.add(rider); riderObj=rider;
+  player.add(deliveryBox());
+  const phone=box(.09,.16,.02,0x111111,0,1.12,-.62); phone.rotation.x=-.5; phone.material.emissive=new THREE.Color(0x3a7bd5); phone.material.emissiveIntensity=.6; player.add(phone); // phone on the handlebar
+  try{const d=JSON.parse($('colldata').textContent);for(const [x,y] of d.parked)parked.push({x,s:y})}catch(e){}
+  for(const c of CARS){const gg=car([0xeeeeee,0x2c3e50,0x95a5a6,0xc0392b,0x16a085][cars.length%5]);gg.position.copy(V(c.x,c.s));scene.add(gg);cars.push({...c,g:gg})}
+  makeCovers();
+  cam.position.copy(V(1.85,-12,3.5)); cam.lookAt(V(1.85,10,1));
+  $('loading').hidden=true; $('start').hidden=false; state='menu'; menuMusic();
+},e=>{const mb=(e.loaded/1048576).toFixed(1);$('loadtxt').textContent=e.total?`${mb} / ${(e.total/1048576).toFixed(1)} MB`:`${mb} MB`;if(e.total)$('loadbar').style.width=(e.loaded/e.total*100)+'%'},
+err=>{$('loadtxt').textContent='街景載入失敗：'+(err?.message||err)});
+loop();
+}
+</script>
+</body>
+</html>

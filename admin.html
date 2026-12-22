@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>長安街送貨王｜後台數據</title>
+<style>
+:root{--bg:#17191e;--card:#1f2228;--line:#2f343d;--ink:#f2f3f5;--mute:#9aa0aa;--yellow:#ffd23f;--orange:#ff6a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans TC",sans-serif;padding:20px 16px 40px}
+main{max-width:960px;margin:0 auto}
+h1{margin:0;font-size:26px}h1 span{color:var(--orange)}
+.sub{color:var(--mute);margin:4px 0 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--yellow);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:17px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:14px;background:var(--orange);border-radius:0 4px 4px 0;min-width:2px}
+.bar .n{text-align:right;color:var(--mute)}
+.wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td.num,th.num{text-align:right}
+.empty{color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.two section{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>長安街<span>送貨王</span>｜後台數據</h1>
+<div class="sub"><span id="upd">載入中…</span><button id="refresh">重新整理</button></div>
+
+<div class="kpis">
+ <div class="kpi"><b id="kPlays">–</b><span>開局次數</span></div>
+ <div class="kpi"><b id="kPlayers">–</b><span>不同玩家（依名字）</span></div>
+ <div class="kpi"><b id="kGames">–</b><span>玩完的局數</span></div>
+ <div class="kpi"><b id="kDel">–</b><span>總送達單數</span></div>
+ <div class="kpi"><b id="kTop">–</b><span>最高分</span></div>
+ <div class="kpi"><b id="kToday">–</b><span>今天開局</span></div>
+</div>
+
+<section><h2>每天開局次數（最近 14 天）</h2><div class="bars" id="daily"></div></section>
+
+<div class="two">
+<section><h2>排行榜（每人最佳成績）</h2><div class="wrap"><table><thead><tr><th>#</th><th>名字</th><th class="num">最高分</th><th class="num">單數</th><th class="num">玩了幾局</th></tr></thead><tbody id="best"></tbody></table></div></section>
+<section><h2>最近的成績</h2><div class="wrap"><table><thead><tr><th>時間</th><th>名字</th><th class="num">分數</th><th class="num">單數</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+</div>
+</main>
+<script>
+const SB_URL='https://bswfeinamithydsszqde.supabase.co', SB_KEY='sb_publishable_jvk70zaj76yxwyxdzE2uhw_axxYYK8m';
+const H={apikey:SB_KEY};
+const $=id=>document.getElementById(id);
+async function all(table,select){ // page through everything (1000 rows a request)
+  const out=[];for(let from=0;;from+=1000){
+    const r=await fetch(`${SB_URL}/rest/v1/${table}?select=${select}&order=created_at.desc`,{headers:{...H,Range:`${from}-${from+999}`}});
+    if(!r.ok)throw new Error(table+' '+r.status);const rows=await r.json();out.push(...rows);if(rows.length<1000)return out}
+}
+const tz='Asia/Taipei';
+const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:tz});
+const when=d=>new Date(d).toLocaleString('zh-TW',{timeZone:tz,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function cell(tr,t,num){const td=document.createElement('td');td.textContent=t;if(num)td.className='num';tr.appendChild(td)}
+function emptyRow(tb,n,t){tb.innerHTML='';const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=n;td.className='empty';td.textContent=t;tr.appendChild(td);tb.appendChild(tr)}
+async function load(){
+  $('upd').textContent='載入中…';
+  try{
+    const [plays,scores]=await Promise.all([all('plays','name,created_at'),all('scores','name,score,delivered,created_at')]);
+    const today=day(Date.now());
+    $('kPlays').textContent=plays.length;
+    $('kPlayers').textContent=new Set([...plays,...scores].map(r=>r.name.trim().toLowerCase())).size;
+    $('kGames').textContent=scores.length;
+    $('kDel').textContent=scores.reduce((t,r)=>t+r.delivered,0);
+    $('kTop').textContent=scores.length?Math.max(...scores.map(r=>r.score)):0;
+    $('kToday').textContent=plays.filter(r=>day(r.created_at)===today).length;
+    // daily bars
+    const counts={};plays.forEach(r=>{const d=day(r.created_at);counts[d]=(counts[d]||0)+1});
+    const days=[];for(let i=13;i>=0;i--)days.push(day(Date.now()-i*864e5));
+    const mx=Math.max(1,...days.map(d=>counts[d]||0));
+    $('daily').innerHTML='';
+    for(const d of days){const row=document.createElement('div');row.className='bar';
+      const a=document.createElement('span');a.textContent=d.slice(5).replace('-','/');
+      const w=document.createElement('div'),i=document.createElement('i');i.style.width=((counts[d]||0)/mx*100)+'%';w.appendChild(i);
+      const n=document.createElement('span');n.className='n';n.textContent=counts[d]||0;row.append(a,w,n);$('daily').appendChild(row)}
+    // best per player
+    const per={};for(const r of scores){const k=r.name.trim();const p=per[k]||(per[k]={name:k,score:-1,delivered:0,games:0});p.games++;if(r.score>p.score){p.score=r.score;p.delivered=r.delivered}}
+    const best=Object.values(per).sort((a,b)=>b.score-a.score);
+    const tb=$('best');if(!best.length)emptyRow(tb,5,'還沒有人玩完一局');else{tb.innerHTML='';best.forEach((p,i)=>{const tr=document.createElement('tr');cell(tr,i+1);cell(tr,p.name);cell(tr,p.score,1);cell(tr,p.delivered,1);cell(tr,p.games,1);tb.appendChild(tr)})}
+    const rb=$('recent');if(!scores.length)emptyRow(rb,4,'還沒有成績');else{rb.innerHTML='';scores.slice(0,30).forEach(r=>{const tr=document.createElement('tr');cell(tr,when(r.created_at));cell(tr,r.name);cell(tr,r.score,1);cell(tr,r.delivered,1);rb.appendChild(tr)})}
+    $('upd').textContent='更新時間 '+new Date().toLocaleTimeString('zh-TW',{timeZone:tz,hour12:false});
+  }catch(e){$('upd').textContent='讀取失敗：'+e.message}
+}
+$('refresh').onclick=load; load();
+</script>
+</body>
+</html>
