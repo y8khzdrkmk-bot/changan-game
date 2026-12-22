@@ -12,6 +12,8 @@
 html,body{margin:0;height:100%;background:var(--asph);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
+button,input,#pad,#battle{touch-action:manipulation}
+input,select,textarea{font-size:16px!important} /* iOS zooms in on inputs smaller than 16px */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #view{position:fixed;inset:0}
 canvas{display:block}
@@ -225,6 +227,11 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 {
 const $=id=>document.getElementById(id);
+// stop phones from zooming the page: double-tap, pinch (iOS ignores user-scalable=no)
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+{let lastTap=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&e.target.tagName!=='INPUT')e.preventDefault();lastTap=now},{passive:false})}
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // game coords: x lateral, s along street; three: (x, y, -s)
 const S_MIN=-11, S_MAX=282, CURB=5.05;
 const CROSS=[[-12,0],[51.5,61.5],[178,188],[233,245]];
