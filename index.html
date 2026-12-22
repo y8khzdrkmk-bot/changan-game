@@ -114,7 +114,7 @@ canvas{display:block}
 #order .what{font-size:18px;font-weight:900}
 #order .dist{font-size:14px;color:var(--yellow)}
 #order.drop{border-left-color:var(--green)}
-#map{margin:8px auto 0;max-width:480px;height:14px;position:relative;background:rgba(20,22,27,.8);border-radius:7px}
+#map{position:fixed;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 150px);width:112px;height:112px;background:rgba(20,22,27,.78);border-radius:12px}
 #map i{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;margin-left:-5px}
 #map .me{background:#4ea3ff;box-shadow:0 0 0 2px #fff}
 #map .x{top:0;width:2px;height:14px;border-radius:0;background:#555b66;margin:0}
@@ -134,7 +134,7 @@ canvas{display:block}
 <button class="chip" id="restart" aria-label="重新開始">↻ 重來</button>
 </div>
 <div id="order"><div class="step"></div><div class="what">—</div><div class="dist"></div></div>
-<div id="map"></div>
+<canvas id="map" width="224" height="224"></canvas>
 </div>
 <div id="msg"></div>
 <div id="ring"></div>
@@ -217,7 +217,7 @@ canvas{display:block}
 </div>
 <div id="bflash"></div>
 
-<script id="colldata" type="application/json">{"parked":[[-4.61,1.5],[-4.64,6.5],[-4.61,7.5],[-4.67,14.5],[-4.68,16.5],[-4.53,17.5],[-4.66,19.5],[-4.65,22.5],[-4.59,28.5],[-4.54,29.5],[-4.6,30.5],[-4.67,32.5],[-4.63,38.5],[-4.65,39.5],[-4.53,41.5],[-4.65,42.5],[-4.57,43.5],[-4.53,45.5],[-4.53,48.5],[4.57,4.5],[4.55,5.5],[4.66,6.5],[4.64,9.5],[4.53,10.5],[4.68,11.5],[4.57,13.5],[4.61,16.5],[4.61,18.5],[4.53,21.5],[4.66,24.5],[4.54,27.5],[4.54,30.5],[4.55,31.5],[4.58,32.5],[4.68,33.5],[4.58,38.5],[4.61,39.5],[4.54,41.5],[4.39,42.52],[4.45,43.52],[4.43,44.52],[4.46,46.52],[4.43,49.52],[-4.56,62.5],[4.61,62.5],[-4.67,63.5],[4.59,63.5],[4.64,64.5],[-4.63,65.5],[-4.61,66.5],[4.65,66.5],[-4.55,67.5],[4.66,67.5],[-4.61,68.5],[4.56,68.5],[-4.59,69.5],[-4.52,70.5],[-4.59,71.5],[-4.65,72.5],[4.57,73.5],[-4.55,75.5],[4.66,76.5],[4.63,77.5],[4.68,79.5],[4.64,83.5],[-4.66,84.5],[4.66,85.5],[4.67,86.5],[-4.57,90.5],[4.6,91.5],[-4.57,92.5],[4.63,92.5],[-4.62,93.5],[-4.64,95.5],[4.62,95.5],[-4.61,96.5],[4.65,96.5],[-4.63,97.5],[-4.67,98.5],[4.59,100.5],[-4.6,101.5],[4.56,101.5],[4.58,102.5],[-4.66,103.5],[4.6,105.5],[-4.62,107.5],[-4.67,108.5],[-4.53,109.5],[4.65,109.5],[-4.56,110.5],[-4.67,111.5],[4.6,112.5],[-4.6,113.5],[-4.52,115.5],[4.58,115.5],[4.67,116.5],[4.59,118.5],[4.65,119.5],[4.61,121.5],[4.57,123.5],[4.58,124.5],[-4.56,125.5],[-4.64,127.5],[-4.54,128.5],[4.64,128.5],[-4.63,129.5],[4.6,130.5],[4.57,131.5],[-4.57,132.5],[-4.63,135.5],[-4.52,136.5],[4.55,136.5],[-4.56,137.5],[-4.52,140.5],[4.57,140.5],[-4.57,142.5],[-4.52,143.5],[4.62,143.5],[4.57,144.5],[-4.56,145.5],[-4.57,146.5],[4.56,146.5],[4.54,148.5],[-4.57,149.5],[4.54,149.5],[-4.55,153.5],[-4.56,157.5],[4.54,157.5],[-4.56,158.5],[4.53,158.5],[-4.54,160.5],[-4.56,161.5],[4.55,161.5],[4.61,162.5],[4.63,163.5],[-4.57,168.5],[4.62,168.5],[-4.57,170.5],[4.67,170.5],[-4.64,171.5],[4.66,171.5],[4.6,172.5],[-4.58,173.5],[4.57,173.5],[-4.55,175.5],[-4.58,176.5],[-4.58,189.0],[4.57,189.0],[-4.65,191.0],[4.68,191.0],[-4.52,195.0],[4.58,196.0],[-4.64,197.0],[4.62,197.0],[4.59,198.0],[-4.52,200.0],[4.63,200.0],[4.63,201.0],[-4.57,202.0],[-4.52,203.0],[4.54,203.0],[4.55,205.0],[4.62,208.0],[4.54,209.0],[4.52,210.0],[4.62,212.0],[4.6,213.0],[-4.56,214.0],[4.63,214.0],[4.56,217.0],[-4.56,218.0],[4.64,218.0],[-4.52,219.0],[-4.64,220.0],[-4.64,221.0],[4.64,225.0],[4.66,226.0],[4.61,227.0],[4.58,229.0],[-4.58,230.0],[4.55,230.0],[-4.53,232.0],[4.64,232.0],[-4.55,246.0],[4.58,247.0],[-4.58,248.0],[4.54,248.0],[-4.66,249.0],[-4.63,250.0],[4.53,250.0],[-4.57,253.0],[-4.64,254.0],[-4.64,255.0],[-4.55,256.0],[4.54,257.0],[-4.64,262.0],[-4.6,263.0],[4.58,263.0],[4.57,264.0],[-4.62,267.0],[4.58,267.0],[4.57,268.0],[4.62,269.0]]}</script>
+<script id="colldata" type="application/json">{"parked":[[-4.61,1.5],[-4.64,6.5],[-4.61,7.5],[-4.67,14.5],[-4.68,16.5],[-4.53,17.5],[-4.66,19.5],[-4.65,22.5],[-4.59,28.5],[-4.54,29.5],[-4.6,30.5],[-4.67,32.5],[-4.63,38.5],[-4.65,39.5],[-4.53,41.5],[-4.65,42.5],[-4.57,43.5],[-4.53,45.5],[-4.53,48.5],[4.57,4.5],[4.55,5.5],[4.66,6.5],[4.64,9.5],[4.53,10.5],[4.68,11.5],[4.57,13.5],[4.61,16.5],[4.61,18.5],[4.53,21.5],[4.66,24.5],[4.54,27.5],[4.54,30.5],[4.55,31.5],[4.58,32.5],[4.68,33.5],[4.58,38.5],[4.61,39.5],[4.54,41.5],[4.39,42.52],[4.45,43.52],[4.43,44.52],[4.46,46.52],[4.43,49.52],[-4.56,62.5],[4.61,62.5],[-4.67,63.5],[4.59,63.5],[4.64,64.5],[-4.63,65.5],[-4.61,66.5],[4.65,66.5],[-4.55,67.5],[4.66,67.5],[-4.61,68.5],[4.56,68.5],[-4.59,69.5],[-4.52,70.5],[-4.59,71.5],[-4.65,72.5],[4.57,73.5],[-4.55,75.5],[4.66,76.5],[4.63,77.5],[4.68,79.5],[4.64,83.5],[-4.66,84.5],[4.66,85.5],[4.67,86.5],[-4.57,90.5],[4.6,91.5],[-4.57,92.5],[4.63,92.5],[-4.62,93.5],[-4.64,95.5],[4.62,95.5],[-4.61,96.5],[4.65,96.5],[-4.63,97.5],[-4.67,98.5],[4.59,100.5],[-4.6,101.5],[4.56,101.5],[4.58,102.5],[-4.66,103.5],[4.6,105.5],[-4.62,107.5],[-4.67,108.5],[-4.53,109.5],[4.65,109.5],[-4.56,110.5],[-4.67,111.5],[4.6,112.5],[-4.6,113.5],[-4.52,115.5],[4.58,115.5],[4.67,116.5],[4.59,118.5],[4.65,119.5],[4.61,121.5],[4.57,123.5],[4.58,124.5],[-4.56,125.5],[-4.64,127.5],[-4.54,128.5],[4.64,128.5],[-4.63,129.5],[4.6,130.5],[4.57,131.5],[-4.57,132.5],[-4.63,135.5],[-4.52,136.5],[4.55,136.5],[-4.56,137.5],[-4.52,140.5],[4.57,140.5],[-4.57,142.5],[-4.52,143.5],[4.62,143.5],[4.57,144.5],[-4.56,145.5],[-4.57,146.5],[4.56,146.5],[4.54,148.5],[-4.57,149.5],[4.54,149.5],[-4.55,153.5],[-4.56,157.5],[4.54,157.5],[-4.56,158.5],[4.53,158.5],[-4.54,160.5],[-4.56,161.5],[4.55,161.5],[4.61,162.5],[4.63,163.5],[-4.57,168.5],[4.62,168.5],[-4.57,170.5],[4.67,170.5],[-4.64,171.5],[4.66,171.5],[4.6,172.5],[-4.58,173.5],[4.57,173.5],[-4.55,175.5],[-4.58,176.5],[-4.58,189.0],[4.57,189.0],[-4.65,191.0],[4.68,191.0],[-4.52,195.0],[4.58,196.0],[-4.64,197.0],[4.62,197.0],[4.59,198.0],[-4.52,200.0],[4.63,200.0],[4.63,201.0],[-4.57,202.0],[-4.52,203.0],[4.54,203.0],[4.55,205.0],[4.62,208.0],[4.54,209.0],[4.52,210.0],[4.62,212.0],[4.6,213.0],[-4.56,214.0],[4.63,214.0],[4.56,217.0],[-4.56,218.0],[4.64,218.0],[-4.52,219.0],[-4.64,220.0],[-4.64,221.0],[4.64,225.0],[4.66,226.0],[4.61,227.0],[4.58,229.0],[-4.58,230.0],[4.55,230.0],[-4.53,232.0],[4.64,232.0],[-4.55,246.0],[4.58,247.0],[-4.58,248.0],[4.54,248.0],[-4.66,249.0],[-4.63,250.0],[4.53,250.0],[-4.57,253.0],[-4.64,254.0],[-4.64,255.0],[-4.55,256.0],[4.54,257.0],[-4.64,262.0],[-4.6,263.0],[4.58,263.0],[4.57,264.0],[-4.62,267.0],[4.58,267.0],[4.57,268.0],[4.62,269.0],[9.0,300.53],[10.0,300.64],[11.0,300.58],[12.0,300.56],[13.0,300.66],[14.0,300.56],[16.0,300.68],[17.0,300.68],[18.0,300.54],[20.0,300.59],[21.0,300.66],[23.0,300.64],[24.0,300.62],[25.0,300.66],[27.5,300.58],[28.5,300.52],[29.5,300.56],[30.5,300.61],[31.5,300.52],[32.5,300.52],[43.5,300.59],[44.5,300.58],[45.5,300.63],[47.5,300.66],[108.5,300.59],[109.5,300.63],[110.5,300.54],[111.5,300.55],[112.5,300.63],[113.5,300.57],[114.5,300.65],[116.5,300.58],[117.5,300.6],[118.5,300.66],[119.5,300.6],[120.5,300.64],[121.5,300.6],[122.5,300.53],[134.5,300.59],[135.5,300.65],[138.5,300.52],[139.5,300.67],[140.5,300.63],[142.5,300.57],[143.5,300.53],[9.0,291.38],[11.0,291.43],[13.0,291.41],[14.0,291.46],[16.0,291.44],[18.0,291.39],[21.5,291.36],[22.5,291.45],[23.5,291.47],[24.5,291.39],[26.5,291.35],[27.5,291.32],[29.5,291.42],[30.5,291.41],[31.5,291.34],[32.5,291.46],[42.5,291.39],[43.5,291.43],[44.5,291.42],[45.5,291.32],[46.5,291.42],[47.5,291.36],[48.5,291.38],[49.5,291.39],[50.5,291.42],[51.5,291.34],[52.5,291.38],[53.5,291.41],[54.5,291.35],[90.5,291.45],[91.5,291.39],[93.5,291.47],[94.5,291.42],[95.5,291.46],[98.5,291.45],[102.5,291.41],[105.5,291.33],[106.5,291.43],[107.5,291.35],[108.5,291.34],[110.5,291.4],[111.5,291.32],[112.5,291.36],[114.5,291.48],[115.5,291.44],[116.5,291.42],[127.5,291.41],[129.5,291.37],[130.5,291.37],[131.5,291.35],[133.5,291.34],[134.5,291.36],[-9.0,300.64],[-10.0,300.58],[-12.0,300.55],[-13.0,300.64],[-14.0,300.59],[-15.0,300.54],[-16.0,300.54],[-17.0,300.57],[-18.0,300.62],[-19.0,300.58],[-20.0,300.56],[-22.5,300.66],[-23.5,300.64],[-24.5,300.58],[-26.5,300.55],[-27.5,300.59],[-36.5,300.63],[-37.5,300.59],[-38.5,300.63],[-39.5,300.62],[-40.5,300.62],[-41.5,300.6],[-48.5,300.58],[-49.5,300.59],[-50.5,300.65],[-52.5,300.57],[-61.5,300.56],[-62.5,300.57],[-63.5,300.52],[-64.5,300.55],[-65.5,300.62],[-66.5,300.66],[-74.5,300.62],[-75.5,300.67],[-76.5,300.62],[-78.5,300.57],[-79.5,300.59],[-80.5,300.63],[-91.5,300.64],[-93.5,300.53],[-94.5,300.62],[-97.5,300.52],[-98.5,300.56],[-99.5,300.6],[-108.5,300.62],[-110.5,300.54],[-112.5,300.58],[-113.5,300.54],[-114.5,300.62],[-115.5,300.59],[-117.5,300.63],[-126.5,300.6],[-128.5,300.65],[-129.5,300.65],[-130.5,300.65],[-131.5,300.55],[-132.5,300.67],[-133.5,300.57],[-134.5,300.56],[-135.5,300.63],[-136.5,300.53],[-137.5,300.64],[-9.0,291.46],[-10.0,291.33],[-12.0,291.33],[-13.0,291.39],[-20.5,291.4],[-21.5,291.36],[-22.5,291.45],[-24.5,291.35],[-25.5,291.39],[-26.5,291.36],[-33.5,291.36],[-34.5,291.33],[-35.5,291.38],[-36.5,291.4],[-37.5,291.41],[-38.5,291.45],[-51.5,291.38],[-53.5,291.35],[-54.5,291.43],[-55.5,291.36],[-60.5,291.37],[-61.5,291.45],[-62.5,291.43],[-63.5,291.4],[-65.5,291.41],[-74.5,291.47],[-76.5,291.33],[-77.5,291.36],[-91.5,291.45],[-94.5,291.36],[-96.5,291.44],[-109.5,291.41],[-111.5,291.39],[-112.5,291.39],[-113.5,291.36],[-129.5,291.48],[-130.5,291.39],[-131.5,291.46],[-132.5,291.32],[-134.5,291.44],[-135.5,291.45],[-136.5,291.46],[-4.59,320.0],[-4.6,321.0],[-4.58,322.0],[-4.52,323.0],[-4.65,324.0],[-4.66,325.0],[4.53,318.0],[4.64,319.0],[4.62,320.0],[4.52,321.0],[4.63,322.0],[4.57,323.0],[4.53,325.0],[4.58,327.0],[4.68,328.0]]}</script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -233,17 +233,20 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 {let lastTap=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&e.target.tagName!=='INPUT')e.preventDefault();lastTap=now},{passive:false})}
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // game coords: x lateral, s along street; three: (x, y, -s)
-const S_MIN=-11, S_MAX=282, CURB=5.05;
-const CROSS=[[-12,0],[51.5,61.5],[178,188],[233,245]];
+const CURB=5.05;
 const SHOPS=[
  {n:'八方雲集',s:5,side:-1},{n:'七海生猛海鮮',s:6,side:1},{n:'小鍋仔',s:23,side:-1},{n:'上品園牛肉麵',s:87,side:-1},
  {n:'豪季水餃',s:88,side:1},{n:'Q Burger',s:135,side:-1},{n:'億饗鴨肉羹',s:153,side:-1},{n:'廟口排骨飯',s:191,side:1},
- {n:'洲河豆漿',s:205,side:-1},{n:'石峰烤肉飯',s:262,side:-1}];
+ {n:'洲河豆漿',s:205,side:-1},{n:'石峰烤肉飯',s:262,side:-1}].map(o=>({r:1,...o})).concat([
+ {r:2,n:'本家豆花',s:11,side:1},{r:2,n:'老串角',s:38.5,side:-1},{r:2,n:'争鮮gogo',s:-14,side:-1},{r:2,n:'景新便當',s:-64,side:-1},
+ {r:2,n:'福隆便當',s:-94,side:1},{r:2,n:'必勝客',s:-133,side:1},{r:2,n:'海南雞飯',s:129,side:-1},{r:2,n:'合菜熱炒',s:95,side:1},{r:2,n:'美味起點',s:-38.5,side:-1}]);
 const CUSTOMERS=[
  {n:'帝王大樓住戶',s:46,side:1},{n:'明暘診所',s:70,side:1},{n:'新資生藥局',s:112,side:-1},{n:'金璧金飾',s:133,side:1},
  {n:'理方藥局',s:161,side:-1},{n:'雙鴻牙醫',s:210,side:1},{n:'富士數位',s:218,side:1},{n:'中華電信',s:227,side:1},
- {n:'蘆美學牙醫',s:228,side:-1},{n:'全聯福利中心',s:252,side:1},{n:'喵喵港',s:166,side:-1},{n:'Mr.WISH',s:107,side:-1}];
-const CARS=[{x:3.1,s:31},{x:-3.1,s:98},{x:3.1,s:146},{x:-3.1,s:214},{x:3.1,s:259}];
+ {n:'蘆美學牙醫',s:228,side:-1},{n:'全聯福利中心',s:252,side:1},{n:'喵喵港',s:166,side:-1},{n:'Mr.WISH',s:107,side:-1}].map(o=>({r:1,...o})).concat([
+ {r:2,n:'鴻昇診所',s:-54.5,side:1},{r:2,n:'全家 中原店',s:-112,side:-1},{r:2,n:'日立家電',s:-83,side:1},{r:2,n:'澄藝乾洗',s:37.5,side:1},
+ {r:2,n:'JEWEL CAFE',s:10,side:-1},{r:2,n:'SPA美學館',s:-132,side:-1},{r:2,n:'鍋物大樓住戶',s:109,side:1},{r:2,n:'中原公園',s:85,side:-1}]);
+const CARS=[{x:3.1,s:31},{x:-3.1,s:98},{x:3.1,s:146},{x:-3.1,s:214},{x:3.1,s:259},{x:78,s:296-3.1,o:1},{x:-86,s:296+3.1,o:1},{x:120,s:296-3.1,o:1},{x:3.1,s:326}];
 const GAME_TIME=180, HARD_LEFT=999, PEN=5, EASY_CHANCE=.35;
 const QUIZ=[
  ['原子序 26 的元素是？',['鐵','銅','鋅','鎳']],
@@ -429,7 +432,7 @@ function setMarker(t,kind){
   beamMat.color.set(col); ringMesh.material.color.set(col);
   if(markerLabel) marker.remove(markerLabel);
   markerLabel=label((kind==='pick'?'取餐 ':'送達 ')+t.n,col); markerLabel.position.y=8.2; marker.add(markerLabel);
-  marker.position.copy(V(t.side*3.4,t.s));
+  marker.position.copy(W(t.r,t.side*3.4,t.s));
 }
 
 // ---------- manholes with water jets ----------
@@ -445,10 +448,10 @@ const jetMat=new THREE.MeshStandardMaterial({color:0xe6f4ff,transparent:true,opa
 const wetMat=new THREE.MeshStandardMaterial({color:0x1a1d22,roughness:.05,metalness:.3,transparent:true,opacity:0,depthWrite:false});
 const covers=[];
 function makeCovers(){
-  for(let s=14;s<272;s+=20+Math.random()*8){
-    if(CROSS.some(c=>s>c[0]-2&&s<c[1]+2))continue;
+  for(const r of [1,2]) for(let s=RANGE[r][0]+22;s<RANGE[r][1]-8;s+=20+Math.random()*8){
+    if(ROADSKIP[r].some(c=>s>c[0]-2&&s<c[1]+2))continue;
     const x=(Math.random()<.5?-1:1)*(.8+Math.random()*3.2);
-    const g=new THREE.Group();g.position.copy(V(x,s));
+    const g=new THREE.Group();g.position.copy(W(r,x,s));const w=toWorld(r,x,s);
     const lid=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.04,24),coverMat);lid.position.y=.03;lid.receiveShadow=true;g.add(lid);
     const jet=new THREE.Group();jet.visible=false;
     // a narrow, slightly wobbly water column with spray that falls back down
@@ -457,7 +460,7 @@ function makeCovers(){
     const drops=[];for(let i=0;i<26;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.03,5,4),jetMat);jet.add(d);drops.push({m:d,a:Math.random()*6.28,o:Math.random(),r:.4+Math.random()*.9})}
     const wet=new THREE.Mesh(new THREE.CircleGeometry(1.3,24),wetMat.clone());wet.rotation.x=-Math.PI/2;wet.position.y=.035;g.add(wet);
     g.add(jet);scene.add(g);
-    covers.push({x,s,g,lid,jet,col,top,drops,wet,st:'idle',t:0,h:0});
+    covers.push({r,wx:w.x,ws:w.s,x,s,g,lid,jet,col,top,drops,wet,st:'idle',t:0,h:0});
   }
 }
 function updateCovers(dt,hard){
@@ -465,8 +468,8 @@ function updateCovers(dt,hard){
     c.t-=dt;
     if(c.st==='idle'){c.lid.position.y=.03;c.lid.rotation.set(0,c.lid.rotation.y,0);c.wet.material.opacity=Math.max(0,c.wet.material.opacity-dt*.08);
       // only the cover you are riding up to can go off: it triggers about 1.8 s before you'd reach it
-      const ahead=(c.s-playerS)*fwd(), reach=Math.max(7,Math.abs(vel)*1.9);
-      if(state==='play'&&c.t<=0&&ahead>0&&ahead<reach&&Math.abs(c.x-playerX)<4){
+      const q=P(c.r), ahead=(c.s-q.s)*F(c.r), reach=Math.max(7,Math.abs(vel)*1.9);
+      if(state==='play'&&c.t<=0&&ahead>0&&ahead<reach&&Math.abs(c.x-q.x)<4&&Math.abs(q.x)<7){
         c.t=10; if(Math.random()<(hard?.8:.55)){c.st='warn';c.t=1.4;rumble()}}}
     else if(c.st==='warn'){
       const k=1-c.t/1.4;                                                   // shaking gets stronger
@@ -474,7 +477,7 @@ function updateCovers(dt,hard){
       c.jet.visible=true;c.col.scale.set(1,.01,1);c.top.scale.setScalar(.001);
       for(const d of c.drops){const f=(tNow*2.5+d.o)%1;d.m.visible=d.o<.3+.5*k;d.m.position.set(Math.cos(d.a)*f*.5,Math.max(0,.5*k*f*(1-f)*4),Math.sin(d.a)*f*.5)}
       c.wet.material.opacity=Math.min(.35,c.wet.material.opacity+dt*.3);
-      if(Math.hypot(c.x-playerX,c.s-playerS)<14)shake=Math.max(shake,.06+.12*k);
+      if(Math.hypot(c.wx-playerX,c.ws-playerS)<14)shake=Math.max(shake,.06+.12*k);
       if(c.t<=0){c.st='jet';c.t=1.6;whoosh()}}
     else if(c.st==='jet'){
       const life=1.6-c.t, fade=c.t<.4?c.t/.4:1;           // rises fast, dies down at the end
@@ -484,7 +487,7 @@ function updateCovers(dt,hard){
       c.lid.position.y=.03+.25*fade+Math.sin(tNow*30)*.03;
       c.wet.material.opacity=Math.min(.55,c.wet.material.opacity+dt*.6);
       for(const d of c.drops){const f=(tNow*1.3+d.o)%1;d.m.position.set(Math.cos(d.a)*f*d.r,Math.max(0,h+.3*h*f-1.6*h*f*f),Math.sin(d.a)*f*d.r);d.m.visible=fade>.2}
-      if(state==='play'&&h>.6&&Math.hypot(c.x-playerX,c.s-playerS)<.8)blowUp();
+      if(state==='play'&&h>.6&&Math.hypot(c.wx-playerX,c.ws-playerS)<.8)blowUp();
       if(c.t<=0){c.st='idle';c.t=12;c.jet.visible=false;c.h=0}}
   }
 }
@@ -656,7 +659,7 @@ function musicStop(){clearTimeout(bgmTimer);bgmP.stop();turnP.pause();synthBgm.s
 function musicHit(){clearTimeout(bgmTimer);bgmP.pause();synthBgm.stop();
   bgmTimer=setTimeout(()=>{if(state==='over'||state==='menu')return;if(bgmP.buf)bgmP.play();else synthBgm.start(false)},2000)}
 function musicTurn(){ // plays only while the nose is swinging round to the other direction
-  const c=Math.abs(Math.cos(head));
+  const c=curRoad()===2?Math.abs(Math.sin(head)):Math.abs(Math.cos(head));
   if(!turning&&c<.85&&Math.abs(vel)>.3){turning=true;bgmP.setVol(.25);synthBgm.setVol(.15);
     if(turnP.buf)turnP.play(Math.max(0,+$('turnAt').value||0));else{synthTurn.setVol(.6);synthTurn.start(true)}}
   else if(turning&&c>.96){turning=false;turnP.pause();synthTurn.stop();bgmP.setVol(1);synthBgm.setVol(.55)}
@@ -674,80 +677,103 @@ let player,playerS=-5,playerX=1.85,head=0,vel=0,hitCD=0,shake=0,lost=0;
 let state='load',timeLeft=GAME_TIME,elapsed=0,score=0,delivered=0,order=null,holdT=0,tNow=0,spawnT=4,msgT=0,blow=null,hardShown=false;
 const npcs=[],parked=[],cars=[];
 let best=0,total=0; try{best=+localStorage.getItem('changan_best')||0;total=+localStorage.getItem('changan_total')||0}catch(e){}
-const fwd=()=>Math.cos(head)>=0?1:-1;
+// two roads: 長安街 r=1 (along +y) and 中原路 r=2 (along +x through y=296); NPCs live in a road's own (x=across, s=along) frame
+const ZY=296, YAW={1:0,2:-Math.PI/2}, RANGE={1:[-11,343],2:[-157,157]};
+const ROADSKIP={1:[[-12,0],[51.5,61.5],[178,188],[233,245],[282,310]],2:[[-16,16],[55,69],[120,131],[-131,-120],[144,170],[-170,-144]]};
+const toLocal=(r,wx,ws)=>r===1?{x:wx,s:ws}:{x:ZY-ws,s:wx};
+const toWorld=(r,x,s)=>r===1?{x,s}:{x:s,s:ZY-x};
+const W=(r,x,s,y=0)=>{const w=toWorld(r,x,s);return V(w.x,w.s,y)};
+const P=r=>toLocal(r,playerX,playerS);
+const F=r=>((r===1?Math.cos(head):-Math.sin(head))>=0?1:-1);
+const onR=(r,x,s,m=0)=>{const q=toLocal(r,x,s);return Math.abs(q.x)<=CURB+m&&q.s>=RANGE[r][0]&&q.s<=RANGE[r][1]};
+function curRoad(){const a=onR(1,playerX,playerS,.6),b=onR(2,playerX,playerS,.6);if(a&&b)return Math.abs(Math.sin(head))>Math.abs(Math.cos(head))?2:1;return b?2:1}
+const fwd=()=>F(curRoad());
+function clampRoad(){ // keep the scooter on the tarmac of either road
+  if(onR(1,playerX,playerS)||onR(2,playerX,playerS))return false;
+  let best=null;
+  for(const r of [1,2]){const q=toLocal(r,playerX,playerS);const c=toWorld(r,Math.max(-CURB,Math.min(CURB,q.x)),Math.max(RANGE[r][0],Math.min(RANGE[r][1],q.s)));
+    const d=Math.hypot(c.x-playerX,c.s-playerS);if(!best||d<best.d)best={d,x:c.x,s:c.s}}
+  playerX=best.x;playerS=best.s;return true;
+}
+const pathD=(a,b)=>a.r===b.r?Math.abs(a.s-b.s):Math.abs(a.s-(a.r===1?ZY:0))+Math.abs(b.s-(b.r===1?ZY:0));
+function drawMini(){
+  const cv=$('map'),x=cv.getContext('2d'),k=208/360,mx=wx=>8+(wx+160)*k,my=ws=>216-(ws+15)*k;
+  x.clearRect(0,0,224,224);x.lineCap='round';x.strokeStyle='#5d6470';x.lineWidth=9;
+  x.beginPath();x.moveTo(mx(0),my(-11));x.lineTo(mx(0),my(343));x.moveTo(mx(-157),my(ZY));x.lineTo(mx(157),my(ZY));x.stroke();
+  x.fillStyle='#9aa1ad';x.font='bold 15px sans-serif';x.fillText('長安街',mx(0)+8,my(150));x.fillText('中原路',mx(60),my(ZY)-10);
+  if(order){const t=order[order.stage==='pick'?'p':'c'],w=toWorld(t.r,t.side*3.4,t.s);
+    x.fillStyle=order.stage==='pick'?'#ff6a1a':'#2fd27a';x.beginPath();x.arc(mx(w.x),my(w.s),8,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}
+  x.save();x.translate(mx(playerX),my(playerS));x.rotate(-head);x.fillStyle='#4ea3ff';x.strokeStyle='#fff';x.lineWidth=2;
+  x.beginPath();x.moveTo(0,-11);x.lineTo(7,8);x.lineTo(-7,8);x.closePath();x.fill();x.stroke();x.restore();
+}
 const setHTML=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 const setTxt=(el,t)=>{if(el._t!==t){el.textContent=t;el._t=t}};
 
 function newOrder(){
   let p,c;
-  do{p=SHOPS[Math.floor(Math.random()*SHOPS.length)];c=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)]}while(Math.abs(p.s-c.s)<60);
+  do{p=SHOPS[Math.floor(Math.random()*SHOPS.length)];c=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)]}while(pathD(p,c)<60);
   order={p,c,stage:'pick',start:elapsed}; setMarker(p,'pick'); drawMap();
 }
-function drawMap(){
-  const t=order[order.stage==='pick'?'p':'c'];
-  const pc=v=>((v-S_MIN)/(S_MAX-S_MIN)*100).toFixed(1)+'%';
-  $('map').innerHTML=CROSS.map(c=>`<i class="x" style="left:${pc((c[0]+c[1])/2)}"></i>`).join('')+
-   `<i style="left:${pc(t.s)};background:${order.stage==='pick'?'#ff6a1a':'#2fd27a'}"></i><i class="me" id="medot"></i>`;
-}
+function drawMap(){drawMini()}
 function say(t,sub=''){const m=$('msg');m.innerHTML=t+(sub?`<small>${sub}</small>`:'');m.classList.add('on');msgT=1.8}
 function loseTime(sec){timeLeft=Math.max(0,timeLeft-sec);lost+=sec}
 function penalty(t){if(hitCD>0)return;hitCD=1.6;musicHit();loseTime(PEN);vel=-Math.sign(vel||1)*2;shake=.5;crash();say(t,`-${PEN} 秒`)}
-function honk(){if(state!=='play')return;horn();const dir=fwd();
-  for(const n of npcs){const d=(n.s-playerS)*dir;
+function honk(){if(state!=='play')return;horn();
+  for(const n of npcs){const d=(n.s-P(n.r).s)*F(n.r);
     if(n.type==='wrong'&&d>0&&d<35&&!n.dodge){n.dodge=true;say('叭——！','逆向的閃開了')}
     if(n.type==='grandma'&&d>-2&&d<25){n.pause=1.4}}}
 
 // ---------- spawning ----------
 const YOUTH=[{shirt:0x111111,pants:0x3a4a6a,hair:0xd9b25a,tank:true,slippers:true,skin:0xb87a4c},{shirt:0x111111,pants:0x6a2a2a,hair:0x111111,tank:true,slippers:true,skin:0xa86c44},{shirt:0xffffff,pants:0x222222,hair:0xc0392b,tank:true,slippers:true,skin:0xc08050}];
 function spawn(){
-  const dir=fwd(), s0=playerS+dir*(32+Math.random()*14);
-  if(s0>S_MAX-6||s0<S_MIN+6)return;
+  const r=curRoad(), pp=P(r), dir=F(r), s0=pp.s+dir*(32+Math.random()*14);
+  if(s0>RANGE[r][1]-6||s0<RANGE[r][0]+6||ROADSKIP[r].some(c=>s0>c[0]-1&&s0<c[1]+1&&Math.abs(c[0])<20))return;
   // every kind of trouble has the same chance
   const kinds=['89','grandma','wrong','kick','backout'].filter(k=>!npcs.some(n=>n.type===k&&k!=='grandma'&&k!=='wrong'));
   // 8+9 quiz is rarer (weight 0.4); the others share the rest equally
   const W={'89':.4}, tot=kinds.reduce((t,k)=>t+(W[k]??1),0); let rr=Math.random()*tot, type=kinds[kinds.length-1];
   for(const k of kinds){rr-=W[k]??1;if(rr<=0){type=k;break}}
   if(type==='89'){ // 8+9 blocking the road
-    const g=new THREE.Group(), people=[], cx=Math.max(-3.2,Math.min(3.2,playerX));
+    const g=new THREE.Group(), people=[], cx=Math.max(-3.2,Math.min(3.2,pp.x));
     for(let i=0;i<3;i++){const p=person(YOUTH[i]);p.position.set(cx+(i-1)*1.5+(Math.random()-.5)*.3,0,0);p.rotation.y=(dir>0?Math.PI:0)+(Math.random()-.5)*.6;g.add(p);people.push(p)}
     const pole=cyl(.03,2.4,0x8a6a3a,.3,1.5,0),flag=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.7,0),new THREE.Vector3(.9,-.35,0)]),new THREE.MeshStandardMaterial({color:0xd81e1e,side:THREE.DoubleSide}));
     flag.geometry.setIndex([0,1,2]);flag.geometry.computeVertexNormals();flag.position.set(.3,2.7,0);people[1].add(pole,flag);
-    g.position.copy(V(0,s0)); scene.add(g);
-    npcs.push({type:'89',g,people,s:s0,done:false,leave:0});
+    g.position.copy(W(r,0,s0)); g.rotation.y=YAW[r]; scene.add(g);
+    npcs.push({r,type:'89',g,people,s:s0,done:false,leave:0});
     say('前方 8+9 攔車！','準備接受考驗'); thug('欸！停車！停車啦！');
   } else if(type==='grandma'){ // grandma jaywalking
     const from=Math.random()<.5?-1:1, p=person({shirt:0x8e44ad,pants:0x222222,hair:0xcfcfcf,bun:0xcfcfcf,skin:0xd2a07a});
     p.userData.body.rotation.x=-.35; p.add(box(.5,.5,.35,0x2c6fbb,0,.55,-.55));
-    p.position.copy(V(from*6.2,s0)); p.rotation.y=from>0?Math.PI/2:-Math.PI/2; scene.add(p);
-    npcs.push({type:'grandma',g:p,s:s0,x:from*6.2,dir:-from,spd:.75+Math.random()*.3,pause:0});
+    p.position.copy(W(r,from*6.2,s0)); p.rotation.y=(from>0?Math.PI/2:-Math.PI/2)+YAW[r]; scene.add(p);
+    npcs.push({r,type:'grandma',g:p,s:s0,x:from*6.2,dir:-from,spd:.75+Math.random()*.3,pause:0});
     say('阿婆過馬路！','她不走斑馬線');
   } else if(type==='wrong'){ // wrong-way rider coming at you in your lane
-    const m=-dir, x=Math.max(-4.3,Math.min(4.3,playerX)), g=scooter(0xd0d0d0,{shirt:0xe74c3c,pants:0x222222,helmet:0xf1c40f,skin:0xc68a5a});
-    const s=s0+dir*12; g.position.copy(V(x,s)); g.rotation.y=m>0?0:Math.PI; scene.add(g);
-    npcs.push({type:'wrong',g,s,x,m,spd:8+Math.random()*3,dodge:false});
+    const m=-dir, x=Math.max(-4.3,Math.min(4.3,pp.x)), g=scooter(0xd0d0d0,{shirt:0xe74c3c,pants:0x222222,helmet:0xf1c40f,skin:0xc68a5a});
+    const s=s0+dir*12; g.position.copy(W(r,x,s)); g.rotation.y=(m>0?0:Math.PI)+YAW[r]; scene.add(g);
+    npcs.push({r,type:'wrong',g,s,x,m,spd:8+Math.random()*3,dodge:false});
     say('逆向來車！','按喇叭讓他閃開');
   } else if(type==='backout'){ // a parked scooter backs out into the road to leave
-    const side=Math.random()<.5?-1:1, base=playerS+dir*(20+Math.random()*8);
+    const side=Math.random()<.5?-1:1, base=pp.s+dir*(20+Math.random()*8);
     let bs=base,bestGap=0;
-    for(let t=base-4;t<=base+4;t+=.5){let g=99;for(const p of parked)if(Math.sign(p.x)===side)g=Math.min(g,Math.abs(p.s-t));if(g>bestGap){bestGap=g;bs=t}}
+    for(let t=base-4;t<=base+4;t+=.5){let g=99;for(const p of parked)if(p.r===r&&Math.sign(p.lx)===side)g=Math.min(g,Math.abs(p.ls-t));if(g>bestGap){bestGap=g;bs=t}}
     const two=Math.random()<.5;
     const g=scooter([0xf2f2f2,0x9b1c1c,0x1d3b6e,0x2b2b2b][Math.floor(Math.random()*4)],{shirt:two?0x2e86de:0x27ae60,pants:0x333333,helmet:0xffffff,skin:0xc68a5a});
     if(two){const p=person({shirt:0xe84393,pants:0x222222,skin:0xd2a07a,hair:0x3a2a1a});p.position.set(0,.45,.68);seat(p);p.userData.body.add(ball(.19,0xff9ff3,0,.8,0));g.add(p)}
-    const x=side*4.5; g.position.copy(V(x,bs)); g.rotation.y=side>0?-Math.PI/2:Math.PI/2; scene.add(g);
-    npcs.push({type:'backout',g,x,s:bs,side,two,st:'wait',t:0,said:0,bubble:null});
+    const x=side*4.5; g.position.copy(W(r,x,bs)); g.rotation.y=(side>0?-Math.PI/2:Math.PI/2)+YAW[r]; scene.add(g);
+    npcs.push({r,type:'backout',g,x,s:bs,side,two,st:'wait',t:0,said:0,bubble:null});
   } else { // 8+9 kid: waits on the sidewalk, sprints out and kicks your scooter
-    const side=Math.random()<.5?-1:1, ks=playerS+dir*(22+Math.random()*8);
+    const side=Math.random()<.5?-1:1, ks=pp.s+dir*(22+Math.random()*8);
     const p=person({shirt:0x111111,pants:0x1e1e1e,hair:0xe0e0e0,tank:true,slippers:true,skin:0xb07448});
     p.scale.setScalar(.92); p.userData.body.add(box(.32,.08,.32,0xd81e1e,0,.95,0),box(.32,.03,.2,0xd81e1e,0,.92,-.2)); // red cap
-    p.position.copy(V(side*6,ks)); p.rotation.y=side>0?Math.PI/2:-Math.PI/2; scene.add(p);
-    npcs.push({type:'kick',g:p,x:side*6,s:ks,side,st:'wait'});
+    p.position.copy(W(r,side*6,ks)); p.rotation.y=(side>0?Math.PI/2:-Math.PI/2)+YAW[r]; scene.add(p);
+    npcs.push({r,type:'kick',g:p,x:side*6,s:ks,side,st:'wait'});
   }
 }
 function curse(){
   if(state!=='play'||curseCD>0)return; curseCD=.8;
   tone(150,.18,'sawtooth',.12);tone(110,.25,'sawtooth',.12,.12);
   let scared=false;
-  for(const n of npcs) if(n.type==='kick'&&(n.st==='run'||n.st==='wait')&&Math.hypot(n.x-playerX,n.s-playerS)<16){n.st='flee';scared=true}
+  for(const n of npcs) if(n.type==='kick'&&(n.st==='run'||n.st==='wait')&&Math.hypot(n.x-P(n.r).x,n.s-P(n.r).s)<16){n.st='flee';scared=true}
   say(scared?'靠北喔！衝三小！':'#@%&！',scared?'89 小弟被你罵跑了':'');
   speak(scared?'靠北喔！衝三小！':'靠北！',{pitch:1.05,rate:1.25});
   if(scared)setTimeout(()=>thug('好啦好啦，兇屁喔！'),1300);
@@ -757,16 +783,15 @@ function curse(){
 function circleBox(px,ps,r,bx,bs,hw,hl){const dx=Math.max(Math.abs(px-bx)-hw,0),ds=Math.max(Math.abs(ps-bs)-hl,0);return dx*dx+ds*ds<r*r}
 function collide(){
   const r=.55;
-  for(const p of parked) if(Math.abs(p.s-playerS)<3&&circleBox(playerX,playerS,r,p.x,p.s,.95,.35)) return penalty('撞到路邊機車');
-  for(const c of cars) if(Math.abs(c.s-playerS)<5&&circleBox(playerX,playerS,r,c.x,c.s,.9,2.1)) return penalty('撞到臨停車');
-  for(const n of npcs){
-    if(n.type==='89'&&!n.done&&Math.abs(n.s-playerS)<5) return startBattle(n);
-    if(n.type==='grandma'&&!n.fallen&&!n.safe&&Math.hypot(n.x-playerX,n.s-playerS)<r+.45) return startRescue(n);
-    if(n.type==='wrong'&&Math.hypot(n.x-playerX,n.s-playerS)<r+.6) return penalty('跟逆向三寶對撞！');
-    if(n.type==='backout'&&n.st!=='wait'&&Math.hypot(n.x-playerX,n.s-playerS)<r+.75) return penalty('被倒車的機車卡到！');
+  for(const p of parked) if(Math.abs(p.s-playerS)<3&&Math.abs(p.x-playerX)<3&&circleBox(playerX,playerS,r,p.x,p.s,p.o?.35:.95,p.o?.95:.35)) return penalty('撞到路邊機車');
+  for(const c of cars) if(Math.abs(c.s-playerS)<5&&Math.abs(c.x-playerX)<5&&circleBox(playerX,playerS,r,c.x,c.s,c.o?2.1:.9,c.o?.9:2.1)) return penalty('撞到臨停車');
+  for(const n of npcs){const q=P(n.r);
+    if(n.type==='89'&&!n.done&&Math.abs(n.s-q.s)<5&&Math.abs(q.x)<7) return startBattle(n);
+    if(n.type==='grandma'&&!n.fallen&&!n.safe&&Math.hypot(n.x-q.x,n.s-q.s)<r+.45) return startRescue(n);
+    if(n.type==='wrong'&&Math.hypot(n.x-q.x,n.s-q.s)<r+.6) return penalty('跟逆向三寶對撞！');
+    if(n.type==='backout'&&n.st!=='wait'&&Math.hypot(n.x-q.x,n.s-q.s)<r+.75) return penalty('被倒車的機車卡到！');
   }
 }
-
 // ---------- 8+9 battle ----------
 function px(ctx,c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function drawFoe(){
@@ -869,7 +894,7 @@ function startRescue(n){
   const dir=fwd(), side=playerX>0?-1:1;
   rescue={n,t:0,side,
     bikeSpot:V(playerX+Math.cos(head)*.75*side,playerS+Math.sin(head)*.75*side), // beside the scooter
-    gm:V(n.x-.55*side*0,n.s-.7*dir),rz:n.g.rotation.z,mounted:true};
+    gm:null,rz:n.g.rotation.z,mounted:true};
   say('撞到阿婆了！！','下車扶阿婆起來');
 }
 function walkTo(p,target,dt,spd=2.2){
@@ -883,9 +908,9 @@ function updateRescue(dt){
   const fallDir=r.side;
   if(t<.6){const f=t/.6;g.rotation.z=fallDir*1.45*f;g.position.y=.12*f}            // grandma falls over
   if(t>=.6&&r.mounted){r.mounted=false;scene.attach(rd);standPose(rd);rd.position.copy(r.bikeSpot);rd.position.y=0}
-  if(t>=.6&&t<1.9){walkTo(rd,V(n.x,n.s-.8*fwd()),dt);if(t>1.2&&t<1.4)say('阿婆妳還好嗎？','')}
+  if(t>=.6&&t<1.9){walkTo(rd,W(n.r,n.x,n.s-.8*F(n.r)),dt);if(t>1.2&&t<1.4)say('阿婆妳還好嗎？','')}
   if(t>=1.9&&t<3.7){                                                               // crouch & lift her up
-    const look=V(n.x,n.s).sub(rd.position);rd.rotation.set(0,Math.atan2(-look.x,-look.z),0);
+    const look=W(n.r,n.x,n.s).sub(rd.position);rd.rotation.set(0,Math.atan2(-look.x,-look.z),0);
     const k=Math.min(1,(t-1.9)/.4);rd.userData.body.rotation.x=-.6*k;rd.userData.armL.rotation.x=rd.userData.armR.rotation.x=1.2*k;
     rd.userData.legL.rotation.x=rd.userData.legR.rotation.x=0;
     if(t>2.5){const f=Math.min(1,(t-2.5)/1.0);g.rotation.z=fallDir*1.45*(1-f);g.position.y=.12*(1-f);rd.userData.body.rotation.x=-.6*(1-f)}
@@ -925,8 +950,7 @@ function update(dt){
     head+=steer*rate*dt*Math.sign(vel||1);
     if(head>Math.PI)head-=2*Math.PI; if(head<-Math.PI)head+=2*Math.PI;
     playerX+=-Math.sin(head)*vel*dt; playerS+=Math.cos(head)*vel*dt;
-    if(Math.abs(playerX)>CURB){playerX=Math.sign(playerX)*CURB;vel*=1-Math.min(1,dt*4)}
-    if(playerS<S_MIN){playerS=S_MIN;vel*=.3} if(playerS>S_MAX){playerS=S_MAX;vel*=.3}
+    if(clampRoad())vel*=1-Math.min(1,dt*4);
     hitCD=Math.max(0,hitCD-dt); curseCD=Math.max(0,curseCD-dt); musicTurn();
     timeLeft-=dt; elapsed+=dt;
     if(hard&&!hardShown){hardShown=true;say('三寶大暴走！','難度上升，干擾變多');spawnT=Math.min(spawnT,1.5)}
@@ -937,14 +961,18 @@ function update(dt){
     if(spawnT<=0&&av>(hard?1:3)&&npcs.length<(hard?5:3)){if(hard||Math.random()<EASY_CHANCE)spawn();spawnT=hard?3+Math.random():4}
     // delivery
     const t=order[order.stage==='pick'?'p':'c'];
-    const near=Math.abs(t.s-playerS)<6&&t.side*playerX>.3&&av<3.5;   // stop (or nearly) on the shop's side of the road
+    const tq=P(t.r), near=Math.abs(t.s-tq.s)<6&&t.side*tq.x>.3&&Math.abs(tq.x)<6.5&&av<3.5;   // stop (or nearly) on the shop's side of the road
     holdT=near?holdT+dt:0; $('ring').classList.toggle('on',near); $('ring').style.setProperty('--p',Math.min(100,holdT/.5*100)+'%');
     if(holdT>.5){holdT=0;ding();
       if(order.stage==='pick'){order.stage='drop';setMarker(order.c,'drop');drawMap();say('取到餐了！',`送到 ${order.c.n}`)}
       else{delivered++;total++;try{localStorage.setItem('changan_total',total)}catch(e){}const tip=Math.max(0,Math.round(40-(elapsed-order.start)));score+=100+tip;say('送達！',`+${100+tip} 分`);newOrder()}}
-    const dist=Math.round((t.s-playerS)*fwd()), side=(t.side*fwd()<0)?'左':'右';
-    $('order').className=order.stage==='pick'?'':'drop';
-    setHTML($('order'),`<div class="step">第 ${delivered+1} 單 ‧ ${order.stage==='pick'?'① 取餐':'② 送餐'}</div><div class="what">${order.stage==='pick'?'到 '+t.n+' 取餐':'送到 '+t.n}</div><div class="dist">${Math.abs(dist)<5?'就在這裡，靠'+side+'停車':(dist>0?'前方 '+dist+' 公尺 ‧ 在'+side+'邊':'走過頭了！迴轉往回 '+(-dist)+' 公尺')}</div>`);
+    const cr=curRoad(), RN={1:'長安街',2:'中原路'}; let where;
+    if(cr===t.r){const dist=Math.round((t.s-tq.s)*F(t.r)), side=(t.side*F(t.r)<0)?'左':'右';
+      where=Math.abs(dist)<5?'就在這裡，靠'+side+'停車':(dist>0?'前方 '+dist+' 公尺 ‧ 在'+side+'邊':'走過頭了！迴轉往回 '+(-dist)+' 公尺')}
+    else{const q=P(cr), toJ=Math.round(Math.abs((cr===1?ZY:0)-q.s)), jAhead=((cr===1?ZY:0)-q.s)*F(cr)>=0;
+      const turn=cr===1?(((t.s>0)===(F(1)>0))?'右':'左'):(((t.s<ZY)===(F(2)>0))?'右':'左');
+      where=jAhead?`騎 ${toJ} 公尺到路口，${turn}轉進${RN[t.r]}`:`迴轉回路口（${toJ} 公尺），轉進${RN[t.r]}`}
+    setHTML($('order'),`<div class="step">第 ${delivered+1} 單 ‧ ${order.stage==='pick'?'① 取餐':'② 送餐'}</div><div class="what">${order.stage==='pick'?'到 '+t.n+' 取餐':'送到 '+t.n}</div><div class="dist">${where}</div>`);
   } else if(state==='kicked'){
     timeLeft-=dt; elapsed+=dt; kick.t+=dt; vel=0;
     const t=kick.t; kick.tilt=kick.side*(t<.35?1.4*t/.35:t<1.5?1.4:Math.max(0,1.4*(1-(t-1.5)/.6)));
@@ -960,7 +988,7 @@ function update(dt){
   } else if(state!=='battle'){ vel*=1-Math.min(1,dt*3) }
   // HUD
   if(state!=='menu'&&state!=='load'&&state!=='over'){
-    const md=$('medot'); if(md) md.style.left=((playerS-S_MIN)/(S_MAX-S_MIN)*100).toFixed(1)+'%';
+    drawMini();
     setHTML($('time'),`時間 <b>${Math.ceil(timeLeft)}</b>`); $('time').classList.toggle('low',timeLeft<20); $('time').classList.toggle('hard',hard);
     setTxt($('dels'),String(delivered)); setTxt($('tot'),'累計 '+total); setTxt($('pts'),String(score));
   }
@@ -972,41 +1000,41 @@ function update(dt){
         if(n.people.every(p=>Math.abs(p.position.x)>7))gone=true}
     }else if(n.type==='grandma'){
       if(state!=='battle'&&!n.fallen){if(n.pause>0)n.pause-=dt;else{n.x+=n.dir*n.spd*dt;n.g.userData.legL.rotation.x=Math.sin(tNow*5)*.35;n.g.userData.legR.rotation.x=-Math.sin(tNow*5)*.35}}
-      n.g.position.copy(V(n.x,n.s)); if(Math.abs(n.x)>6.4&&Math.sign(n.x)===n.dir)gone=true;
+      n.g.position.copy(W(n.r,n.x,n.s)); if(Math.abs(n.x)>6.4&&Math.sign(n.x)===n.dir)gone=true;
     }else if(n.type==='backout'){
       if(state!=='battle'){
-        if(n.st==='wait'){const d=(n.s-playerS)*fwd();if(state==='play'&&d>0&&d<14){n.st='back';n.t=0;say('路邊機車倒車出來！',n.two?'騎士一直叫後座 go back':'小心被卡到');
+        if(n.st==='wait'){const d=(n.s-P(n.r).s)*F(n.r);if(state==='play'&&d>0&&d<14){n.st='back';n.t=0;say('路邊機車倒車出來！',n.two?'騎士一直叫後座 go back':'小心被卡到');
           if(n.two){n.bubble=label('Go back! Go back!','#333');n.bubble.scale.set(3.6,.9,1);n.bubble.position.y=2.6;n.g.add(n.bubble);speak('Go back! Go back! Go back!',{lang:'en',pitch:1,rate:1.15})}}}
         else if(n.st==='back'){n.t+=dt;n.x-=n.side*1.1*dt;n.g.position.y=Math.abs(Math.sin(tNow*9))*.015;
           if(n.two&&n.t>1.6&&n.said<1){n.said=1;speak('Go back, go back!',{lang:'en',pitch:1,rate:1.2,queue:true})}
           if(Math.abs(n.x)<2.4){n.st='turn';n.t=0}}
         else if(n.st==='turn'){n.t+=dt;const m=n.side>0?1:-1,goal=m>0?0:Math.PI,from=n.side>0?-Math.PI/2:Math.PI/2,k=Math.min(1,n.t/.8);
-          n.g.rotation.y=from+(goal-from)*k;n.s+=m*2*k*dt;n.x+=(2.6*m-n.x)*dt*1.5;if(k>=1){n.st='go';if(n.bubble){n.g.remove(n.bubble);n.bubble=null}}}
+          n.g.rotation.y=from+(goal-from)*k+YAW[n.r];n.s+=m*2*k*dt;n.x+=(2.6*m-n.x)*dt*1.5;if(k>=1){n.st='go';if(n.bubble){n.g.remove(n.bubble);n.bubble=null}}}
         else{const m=n.side>0?1:-1;n.s+=m*7*dt;n.x+=(2.6*m-n.x)*dt*2}
-        n.g.position.x=n.x;n.g.position.z=-n.s;
+        n.g.position.copy(W(n.r,n.x,n.s,n.g.position.y));
       }
     }else if(n.type==='kick'){
       if(state==='battle'){}
-      else if(n.st==='wait'){const d=(n.s-playerS)*fwd();if(state==='play'&&d>0&&d<15){n.st='run';thug('看三小！林北踹你喔！');say('89 小弟衝出來了！',matchMedia('(hover:hover) and (pointer:fine)').matches?'快按 Q 罵他！':'快按「罵」！')}}
+      else if(n.st==='wait'){const d=(n.s-P(n.r).s)*F(n.r);if(state==='play'&&d>0&&d<15){n.st='run';thug('看三小！林北踹你喔！');say('89 小弟衝出來了！',matchMedia('(hover:hover) and (pointer:fine)').matches?'快按 Q 罵他！':'快按「罵」！')}}
       else if(n.st==='run'){
-        const tx=playerX-n.x,ts=playerS-n.s,L=Math.hypot(tx,ts);
-        n.x+=tx/L*7.5*dt;n.s+=ts/L*7.5*dt;n.g.rotation.y=Math.atan2(-tx,ts);
+        const q=P(n.r),tx=q.x-n.x,ts=q.s-n.s,L=Math.hypot(tx,ts);
+        n.x+=tx/L*7.5*dt;n.s+=ts/L*7.5*dt;n.g.rotation.y=Math.atan2(-tx,ts)+YAW[n.r];
         n.g.userData.legL.rotation.x=Math.sin(tNow*16)*.9;n.g.userData.legR.rotation.x=-Math.sin(tNow*16)*.9;
         if(state==='play'&&L<.85){n.st='flee';kickPlayer(n)}
-        if((n.s-playerS)*fwd()<-7)n.st='flee';
+        if((n.s-q.s)*F(n.r)<-7)n.st='flee';
       }else{ // run back to the sidewalk and away
-        const ax=n.side*8-n.x;n.x+=Math.sign(ax)*6*dt;n.s-=fwd()*4*dt;n.g.rotation.y=Math.atan2(-Math.sign(ax)*6,-fwd()*4);
+        const ax=n.side*8-n.x;n.x+=Math.sign(ax)*6*dt;n.s-=F(n.r)*4*dt;n.g.rotation.y=Math.atan2(-Math.sign(ax)*6,-F(n.r)*4)+YAW[n.r];
         n.g.userData.legL.rotation.x=Math.sin(tNow*16)*.9;n.g.userData.legR.rotation.x=-Math.sin(tNow*16)*.9;
         if(Math.abs(n.x)>7.6)gone=true;
       }
-      n.g.position.copy(V(n.x,n.s));
+      n.g.position.copy(W(n.r,n.x,n.s));
     }else if(state!=='battle'){
       n.s+=n.m*n.spd*dt; const lane=2.6*n.m; // the lane he should be in
       if(n.dodge)n.x+=(lane-n.x)*Math.min(1,dt*2.5); else n.x+=Math.sin(tNow*2+n.s)*.4*dt;
-      n.g.position.copy(V(n.x,n.s));
-      if((n.s-playerS)*n.m>25)gone=true;
+      n.g.position.copy(W(n.r,n.x,n.s));
+      if((n.s-P(n.r).s)*n.m>25)gone=true;
     }
-    if(Math.abs(n.s-playerS)>90)gone=true;
+    {const q=P(n.r);if(Math.hypot(n.s-q.s,n.x-q.x)>90)gone=true}
     if(gone){scene.remove(n.g);npcs.splice(i,1)}
   }
   if(state!=='battle')updateCovers(dt,hard);
@@ -1112,8 +1140,8 @@ loader.load('changan.glb',g=>{
   const rider=courier(); rider.position.set(0,.35,.25);seat(rider); player.add(rider); riderObj=rider;
   player.add(deliveryBox());
   const phone=box(.09,.16,.02,0x111111,0,1.12,-.62); phone.rotation.x=-.5; phone.material.emissive=new THREE.Color(0x3a7bd5); phone.material.emissiveIntensity=.6; player.add(phone); // phone on the handlebar
-  try{const d=JSON.parse($('colldata').textContent);for(const [x,y] of d.parked)parked.push({x,s:y})}catch(e){}
-  for(const c of CARS){const gg=car([0xeeeeee,0x2c3e50,0x95a5a6,0xc0392b,0x16a085][cars.length%5]);gg.position.copy(V(c.x,c.s));scene.add(gg);cars.push({...c,g:gg})}
+  try{const d=JSON.parse($('colldata').textContent);for(const [x,y] of d.parked){const o=Math.abs(y-ZY)<8&&Math.abs(x)>6?1:0,r=o?2:1,l=toLocal(r,x,y);parked.push({x,s:y,o,r,lx:l.x,ls:l.s})}}catch(e){}
+  for(const c of CARS){const gg=car([0xeeeeee,0x2c3e50,0x95a5a6,0xc0392b,0x16a085][cars.length%5]);gg.position.copy(V(c.x,c.s));if(c.o)gg.rotation.y=Math.PI/2;scene.add(gg);cars.push({...c,g:gg})}
   makeCovers();
   cam.position.copy(V(1.85,-12,3.5)); cam.lookAt(V(1.85,10,1));
   $('loading').hidden=true; $('start').hidden=false; state='menu'; menuMusic();
