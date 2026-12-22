@@ -697,7 +697,9 @@ function spawn(){
   if(s0>S_MAX-6||s0<S_MIN+6)return;
   // every kind of trouble has the same chance
   const kinds=['89','grandma','wrong','kick','backout'].filter(k=>!npcs.some(n=>n.type===k&&k!=='grandma'&&k!=='wrong'));
-  const type=kinds[Math.floor(Math.random()*kinds.length)]; // every kind equally likely
+  // 8+9 quiz is rarer (weight 0.4); the others share the rest equally
+  const W={'89':.4}, tot=kinds.reduce((t,k)=>t+(W[k]??1),0); let rr=Math.random()*tot, type=kinds[kinds.length-1];
+  for(const k of kinds){rr-=W[k]??1;if(rr<=0){type=k;break}}
   if(type==='89'){ // 8+9 blocking the road
     const g=new THREE.Group(), people=[], cx=Math.max(-3.2,Math.min(3.2,playerX));
     for(let i=0;i<3;i++){const p=person(YOUTH[i]);p.position.set(cx+(i-1)*1.5+(Math.random()-.5)*.3,0,0);p.rotation.y=(dir>0?Math.PI:0)+(Math.random()-.5)*.6;g.add(p);people.push(p)}
